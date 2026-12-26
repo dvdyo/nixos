@@ -9,3 +9,9 @@ input {
         tap
     }
 }
+
+gestures {
+    hot-corners {
+        off
+    }
+}

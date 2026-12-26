@@ -3,7 +3,7 @@
 * {
   border: none;
   border-radius: 0px;
-  font-family: "JetBrains Mono";
+  font-family: "JetBrainsMono Nerd Font";
   font-weight: bold;
   font-size: 16px;
   min-height: 0;
@@ -16,13 +16,8 @@ window#waybar {
   background: @bg;
 }
 
-/* Workspace Buttons */
 #workspaces button label {
   padding: 0 20px;
-}
-
-#workspaces button.active label {
-  color: @bg;
 }
 
 #workspaces button:hover {
@@ -30,21 +25,32 @@ window#waybar {
 }
 
 #workspaces button.active {
+  background: @hover_bg;
+}
+
+#workspaces button.focused {
   background: @orange;
 }
 
-#clock, #battery, #wireplumber, #tray, #language, #weather, #custom-power-profile {
+#workspaces button.focused label {
+  color: @bg;
+}
+
+#workspaces button.urgent {
+  background: @red;
+}
+
+#workspaces button.urgent label {
+  color: @bg;
+}
+
+#clock, #battery, #wireplumber, #backlight, #tray, #language, #custom-power-profile {
   padding: 0 10px;
 }
 
 #language {
   color: @orange;
   border-bottom: 5px solid @orange;
-}
-
-#custom-weather {
-  color: @green;
-  border-bottom: 5px solid @green;
 }
 
 #custom-power-profile {
@@ -54,10 +60,12 @@ window#waybar {
 
 #custom-power-profile.balanced {
   color: @yellow;
+  border-bottom-color: @yellow;
 }
 
 #custom-power-profile.performance {
   color: @red;
+  border-bottom-color: @red;
 }
 
 #wireplumber {
@@ -79,6 +87,16 @@ window#waybar {
 #battery {
   color: @blue;
   border-bottom: 5px solid @blue;
+}
+
+#battery.warning {
+  color: @yellow;
+  border-bottom-color: @yellow;
+}
+
+#battery.critical {
+  color: @red;
+  border-bottom-color: @red;
 }
 
 #clock {

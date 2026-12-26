@@ -1,8 +1,9 @@
+prefer-no-csd
+
 layout {
     gaps 4
     always-center-single-column
     background-color "transparent"
-    center-focused-column "never"
 
     preset-column-widths {
         proportion 0.33333
@@ -19,19 +20,7 @@ layout {
 
     focus-ring {
         width 1
-        active-gradient from="#665c54" to="#7c6f64" angle=90
+        active-gradient from="#504945" to="#5a524c" angle=90
         inactive-gradient from="#32302f" to="#3c3836" angle=90 relative-to="workspace-view"
-    }
-
-    border {
-        off
-    }
-
-    shadow {
-        off
-        softness 30
-        spread 5
-        offset x=0 y=5
-        color "#00000040"
     }
 }

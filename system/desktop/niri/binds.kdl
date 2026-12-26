@@ -1,19 +1,19 @@
 binds {
-    // === System & Session ===
+    // Session
     "Mod+Shift+E" { quit; }
     "Mod+Shift+P" { power-off-monitors; }
     "Mod+Shift+Slash" { show-hotkey-overlay; }
 
-    // === Applications ===
+    // Applications
     "Mod+T" { spawn "footclient"; }
-    Mod+Alt+T { spawn "footclient" "--app-id=footclient-floating" "-e" "env" "NOFETCH=1" "fish"; }
+    "Mod+Alt+T" { spawn "footclient" "--app-id=footclient-floating" "env" "NOFETCH=1" "fish"; }
     "Mod+D" repeat=false { spawn "fuzzel"; }
     "Mod+B" { spawn "firefox"; }
     "Mod+M" repeat=false { spawn "footclient" "--app-id" "ncmpcpp-floating" "ncmpcpp"; }
     "Mod+E" repeat=false { spawn "footclient" "--app-id" "yazi" "yazi"; }
     "Mod+Z" repeat=false { spawn "footclient" "--app-id" "btop" "btop"; }
 
-    // === Window Management ===
+    // Window management
     "Mod+Q" { close-window; }
     "Mod+Space" { toggle-overview; }
     "Mod+F" { maximize-column; }
@@ -25,7 +25,7 @@ binds {
     "Mod+BracketLeft"  { consume-or-expel-window-left; }
     "Mod+BracketRight" { consume-or-expel-window-right; }
 
-    // === Focus Navigation (Vim + Arrows) ===
+    // Focus navigation
     "Mod+Left"  { focus-column-left; }
     "Mod+Down"  { focus-window-down; }
     "Mod+Up"    { focus-window-up; }
@@ -39,7 +39,7 @@ binds {
     "Mod+Home" { focus-column-first; }
     "Mod+End"  { focus-column-last; }
 
-    // === Window Movement (Shift + Vim/Arrows) ===
+    // Window movement
     "Mod+Shift+Left"  { move-column-left; }
     "Mod+Shift+Down"  { move-window-down; }
     "Mod+Shift+Up"    { move-window-up; }
@@ -50,17 +50,18 @@ binds {
     "Mod+Shift+K"     { move-window-up; }
     "Mod+Shift+L"     { move-column-right; }
 
-    // === Window Resizing ===
+    // Window resizing
     "Mod+Shift+R"     { switch-preset-window-height; }
     "Mod+Shift+Minus" { set-window-height "-10%"; }
     "Mod+Shift+Equal" { set-window-height "+10%"; }
 
-    // === Workspace Navigation ===
+    // Workspace navigation
     "Mod+Page_Down" { focus-workspace-down; }
     "Mod+Page_Up"   { focus-workspace-up; }
     "Mod+U"         { focus-workspace-down; }
     "Mod+I"         { focus-workspace-up; }
 
+    // Page_Up/Down reorder workspaces; U/I move the focused column
     "Mod+Shift+Page_Down" { move-workspace-down; }
     "Mod+Shift+Page_Up"   { move-workspace-up; }
     "Mod+Shift+U"         { move-column-to-workspace-down; }
@@ -85,14 +86,14 @@ binds {
     "Mod+Shift+8" { move-column-to-workspace 8; }
     "Mod+Shift+9" { move-column-to-workspace 9; }
 
-    // === Mouse Wheel Navigation ===
+    // Mouse wheel navigation
     "Mod+WheelScrollDown"      cooldown-ms=150 { focus-workspace-down; }
     "Mod+WheelScrollUp"        cooldown-ms=150 { focus-workspace-up; }
     "Mod+Ctrl+WheelScrollDown" cooldown-ms=150 { move-column-to-workspace-down; }
     "Mod+Ctrl+WheelScrollUp"   cooldown-ms=150 { move-column-to-workspace-up; }
 
-    // === Hardware Controls ===
-    "XF86AudioRaiseVolume" allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%+"; }
+    // Hardware controls
+    "XF86AudioRaiseVolume" allow-when-locked=true { spawn "wpctl" "set-volume" "-l" "1.5" "@DEFAULT_AUDIO_SINK@" "5%+"; }
     "XF86AudioLowerVolume" allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
     "XF86AudioMute"        allow-when-locked=true { spawn "wpctl" "set-mute"   "@DEFAULT_AUDIO_SINK@" "toggle"; }
     "XF86AudioMicMute"     allow-when-locked=true { spawn "wpctl" "set-mute"   "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
@@ -100,17 +101,11 @@ binds {
     "XF86MonBrightnessUp"   allow-when-locked=true { spawn "brightnessctl" "set" "5%+"; }
     "XF86MonBrightnessDown" allow-when-locked=true { spawn "brightnessctl" "set" "5%-"; }
 
-    // === Screenshots, Clipboard, Emoji, Lock ===
-    "Mod+Shift+S" { spawn "niri" "msg" "action" "screenshot"; }
+    // Screenshots, clipboard, emoji, lock
+    "Mod+Shift+S" { screenshot; }
     "Mod+Alt+S" { spawn "ocr-screenshot"; }
-    "Mod+V" { spawn-sh "cliphist list | fuzzel --dmenu --with-nth 2 | cliphist decode | wl-copy"; }
-    "Mod+Shift+V" { spawn-sh "cliphist list | fuzzel --dmenu --with-nth 2 | cliphist delete"; }
+    "Mod+V" { spawn-sh "sel=$(cliphist list | fuzzel --dmenu --with-nth '{2..}') && [ -n \"$sel\" ] && printf '%s\\n' \"$sel\" | cliphist decode | wl-copy"; }
+    "Mod+Shift+V" { spawn-sh "sel=$(cliphist list | fuzzel --dmenu --with-nth '{2..}') && [ -n \"$sel\" ] && printf '%s\\n' \"$sel\" | cliphist delete"; }
     "Mod+Period" { spawn "rofimoji"; }
     "Mod+Alt+L" { spawn "gtklock" "-d"; }
-}
-
-gestures {
-    hot-corners {
-        off
-    }
 }

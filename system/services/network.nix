@@ -2,7 +2,6 @@
 {
   networking.networkmanager = {
     enable = true;
-    dns = "systemd-resolved";
     wifi.backend = "iwd";
   };
 
@@ -17,9 +16,8 @@
     settings.Resolve = {
       DNSOverTLS = "opportunistic";
       DNSSEC = "allow-downgrade";
-      Domains = [ "~." ];
-      DNS = [ "1.1.1.1#cloudflare-dns.com" ];
       FallbackDNS = [
+        "1.1.1.1#cloudflare-dns.com"
         "9.9.9.9#dns.quad9.net"
         "8.8.8.8#dns.google"
       ];
@@ -28,7 +26,6 @@
 
   users.users.${config.my.user.name}.extraGroups = [ "networkmanager" ];
 
-  # Speed up boot times
   systemd.services.NetworkManager-wait-online.enable = false;
 
   services.tailscale.enable = true;

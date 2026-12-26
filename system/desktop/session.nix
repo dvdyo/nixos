@@ -1,57 +1,29 @@
 { pkgs, ... }:
 {
-  # --- Screen locker & Polkit Agent ---
   programs.gtklock.enable = true;
 
-  environment.systemPackages = [ pkgs.polkit_gnome ];
-
+  # Do not add pkgs.polkit_gnome to environment.systemPackages — it ships an
+  # /etc/xdg/autostart entry that spawns a duplicate failing @autostart unit.
   systemd.user.services.polkit-gnome-authentication-agent-1 = {
     description = "GNOME Polkit Authentication Agent";
     wantedBy = [ "graphical-session.target" ];
     partOf = [ "graphical-session.target" ];
     after = [ "graphical-session.target" ];
+    unitConfig.ConditionEnvironment = "WAYLAND_DISPLAY";
     serviceConfig = {
       ExecStart = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
       Restart = "on-failure";
-      RestartSec = 5;
+      RestartSec = "5s";
     };
   };
 
-  # --- Default MIME Associations ---
-  xdg.mime = {
-    enable = true;
-    defaultApplications = {
-      "application/pdf" = "org.pwmt.zathura.desktop";
-      "text/html" = "firefox.desktop";
-      "x-scheme-handler/http" = "firefox.desktop";
-      "x-scheme-handler/https" = "firefox.desktop";
-
-      # Video
-      "video/mp4" = "mpv.desktop";
-      "video/x-matroska" = "mpv.desktop";
-      "video/webm" = "mpv.desktop";
-      "video/x-msvideo" = "mpv.desktop";
-      "video/quicktime" = "mpv.desktop";
-      "video/mpeg" = "mpv.desktop";
-      "video/x-flv" = "mpv.desktop";
-      "video/3gpp" = "mpv.desktop";
-      "video/3gpp2" = "mpv.desktop";
-      "video/ogg" = "mpv.desktop";
-      "video/x-ms-wmv" = "mpv.desktop";
-
-      # Audio
-      "audio/mpeg" = "mpv.desktop";
-      "audio/mp4" = "mpv.desktop";
-      "audio/ogg" = "mpv.desktop";
-      "audio/flac" = "mpv.desktop";
-      "audio/wav" = "mpv.desktop";
-      "audio/x-wav" = "mpv.desktop";
-      "audio/webm" = "mpv.desktop";
-      "audio/x-matroska" = "mpv.desktop";
-      "audio/opus" = "mpv.desktop";
-
-      # GIF
-      "image/gif" = "mpv.desktop";
-    };
+  xdg.mime.defaultApplications = {
+    "application/pdf" = "org.pwmt.zathura.desktop";
+    "text/html" = "firefox.desktop";
+    "x-scheme-handler/http" = "firefox.desktop";
+    "x-scheme-handler/https" = "firefox.desktop";
+    "video/*" = "mpv.desktop";
+    "audio/*" = "mpv.desktop";
+    "image/gif" = "mpv.desktop";
   };
 }

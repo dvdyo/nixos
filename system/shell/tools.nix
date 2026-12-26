@@ -12,16 +12,9 @@ let
 in
 {
   programs = {
-    direnv = {
-      enable = true;
-      enableFishIntegration = true;
-      nix-direnv.enable = true;
-    };
-
-    zoxide = {
-      enable = true;
-      enableFishIntegration = true;
-    };
+    direnv.enable = true;
+    zoxide.enable = true;
+    starship.enable = true;
 
     bat = {
       enable = true;
@@ -40,7 +33,6 @@ in
       flake = config.my.user.flakePath;
     };
 
-    # Replaces 116 KB vendored Oh My Tmux with clean native NixOS tmux + Gruvbox theme
     tmux = {
       enable = true;
       baseIndex = 1;
@@ -51,7 +43,9 @@ in
       keyMode = "vi";
       terminal = "tmux-256color";
       extraConfig = ''
-        set -ag terminal-overrides ",xterm-256color:RGB"
+        set -as terminal-features ",xterm-256color:RGB"
+        set -g allow-passthrough on
+        set -s set-clipboard on
         set -g mouse on
         set -g renumber-windows on
         set -g focus-events on
@@ -60,7 +54,7 @@ in
         bind - split-window -v -c "#{pane_current_path}"
         bind _ split-window -h -c "#{pane_current_path}"
         bind -T copy-mode-vi v send -X begin-selection
-        bind -T copy-mode-vi y send -X copy-pipe-and-cancel "sh -c 'command -v wl-copy >/dev/null && wl-copy || cat >/dev/null'"
+        bind -T copy-mode-vi y send -X copy-pipe-and-cancel "${lib.getExe' pkgs.wl-clipboard "wl-copy"}"
 
         set -g status-style "bg=${p.bg0},fg=${p.fg0}"
         set -g window-status-current-style "bg=${p.orange},fg=${p.bg0},bold"
@@ -71,7 +65,6 @@ in
     };
   };
 
-  # User-level CLI configs via Hjem (preserves ~/.config editability / hjem-impure)
   hjem.users.${user}.xdg.config.files = {
     "starship.toml".source = ./starship.toml;
 
@@ -79,21 +72,11 @@ in
       updates.auto_update = true;
     };
 
-    "yazi/yazi.toml".source = toml.generate "yazi.toml" {
-      mgr = {
-        show_hidden = false;
-        sort_by = "natural";
-        sort_sensitive = false;
-        sort_reverse = false;
-        sort_dir_first = true;
-      };
-    };
-
     "yazi/keymap.toml".source = toml.generate "yazi-keymap.toml" {
       mgr.prepend_keymap = [
         {
           on = "<C-n>";
-          run = "shell '${lib.getExe pkgs.ripdrag} -a -x \"$@\"' --confirm";
+          run = "shell '${lib.getExe pkgs.ripdrag} -a -x \"$@\"' --orphan";
           desc = "Drag and drop via ripdrag";
         }
       ];
@@ -102,10 +85,9 @@ in
     "yazi/theme.toml".source = ./yazi-theme.toml;
   };
 
-  # Flat CLI toolset (replaces ~15 single-package mkEnableOption wrappers)
   environment.systemPackages = [
     pkgs.android-tools
-    pkgs.chafa # Upstream nixpkgs chafa (1.18.3) already includes libwebp
+    pkgs.chafa
     pkgs.eza
     pkgs.fd
     pkgs.fzf
@@ -113,7 +95,6 @@ in
     pkgs.python3
     pkgs.ripdrag
     pkgs.ripgrep
-    pkgs.starship
     pkgs.tealdeer
     pkgs.tree
     pkgs.yazi

@@ -1,52 +1,68 @@
 {
-  coreutils,
-  gnused,
   grim,
+  lib,
   libnotify,
   slurp,
   tesseract,
   wl-clipboard,
   writeShellApplication,
+  languages ? [
+    "eng"
+    "ukr"
+  ],
 }:
+let
+  tesseractPkg = tesseract.override {
+    enableLanguages = languages;
+  };
+in
 writeShellApplication {
   name = "ocr-screenshot";
   runtimeInputs = [
-    coreutils
-    gnused
     grim
     libnotify
     slurp
-    tesseract
+    tesseractPkg
     wl-clipboard
   ];
   text = ''
     region="$(slurp)" || exit 0
     [ -n "$region" ] || exit 0
+    if [[ "$region" =~ [[:space:]]0x|x0$ ]]; then
+      exit 0
+    fi
 
-    content="$(grim -g "$region" - | \
-      tesseract - stdout \
-      --oem 1 \
-      --psm 6 \
-      -c load_system_dawg=1 \
-      -c load_freq_dawg=1 \
-      -c tessedit_char_blacklist="¦"
-    )"
+    if ! content="$(
+      grim -g "$region" - | tesseract - stdout \
+        -l ${lib.escapeShellArg (lib.concatStringsSep "+" languages)} \
+        --oem 1 \
+        --psm 6 \
+        -c load_system_dawg=1 \
+        -c load_freq_dawg=1 \
+        -c tessedit_char_blacklist="¦"
+    )"; then
+      notify-send -u critical -h int:transient:1 -- "OCR failed" "Screenshot or Tesseract failed" || true
+      exit 1
+    fi
 
-    # Exit silently if OCR returned nothing
-    [ -n "$content" ] || exit 0
+    content="''${content//$'\f'/}"
+    [[ -n "''${content//[[:space:]]/}" ]] || exit 0
 
     printf "%s" "$content" | wl-copy
 
-    escape() {
-      sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'
-    }
-
-    preview="$(printf "%s" "$content" | cut -c1-200 | escape)"
+    preview="''${content:0:200}"
+    preview=''${preview//&/'&amp;'}
+    preview=''${preview//</'&lt;'}
+    preview=''${preview//>/'&gt;'}
 
     notify-send \
       -h int:transient:1 \
-      -h string:markup-body:1 \
+      -- \
       "OCR copied" \
-      "<tt>$preview</tt>"
+      "<tt>$preview</tt>" || true
   '';
+  meta = {
+    mainProgram = "ocr-screenshot";
+    platforms = lib.platforms.linux;
+  };
 }

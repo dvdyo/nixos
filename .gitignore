@@ -16,9 +16,5 @@ result
 result-*
 .direnv
 .envrc
-.devenv*
-devenv.local.nix
-devenv.local.yaml
-.pre-commit-config.yaml
 GEMINI.md
 AUDIT*

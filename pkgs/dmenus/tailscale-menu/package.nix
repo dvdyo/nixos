@@ -32,7 +32,6 @@ let
     comment = "Manage Tailscale connection, exit nodes, and peers";
     icon = "preferences-system-network-sharing";
     exec = lib.getExe bin;
-    terminal = false;
     categories = [
       "System"
       "Network"
@@ -43,7 +42,6 @@ let
       "exit-node"
       "network"
     ];
-    noDisplay = false;
   };
 in
 symlinkJoin {
@@ -52,5 +50,8 @@ symlinkJoin {
     bin
     desktopItem
   ];
-  meta.mainProgram = "tailscale-menu";
+  meta = {
+    mainProgram = "tailscale-menu";
+    platforms = lib.platforms.linux;
+  };
 }

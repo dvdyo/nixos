@@ -5,18 +5,10 @@ window-rule {
 }
 
 layer-rule {
-    background-effect {
-        xray false
-        blur false
-    }
-}
-
-layer-rule {
-    match namespace="waybar"
-    match at-startup=true
-    match layer="top"
+    match namespace="^waybar$"
 
     opacity 0.75
+    geometry-corner-radius 12
 
     shadow {
         on
@@ -27,27 +19,14 @@ layer-rule {
         color "#00000064"
     }
 
-    geometry-corner-radius 12
-    place-within-backdrop true
-
     popups {
         opacity 0.98
         geometry-corner-radius 6
-
-        background-effect {
-            xray false
-            blur false
-        }
     }
 }
 
 window-rule {
-    match app-id="^onscripter-ru"
-    open-maximized true
-}
-
-window-rule {
-    match app-id="^footclient-floating"
+    match app-id="^footclient-floating$"
     default-column-width { proportion 0.45; }
     default-window-height { proportion 0.35; }
     default-floating-position x=0 y=0 relative-to="bottom-right"
@@ -55,7 +34,7 @@ window-rule {
 }
 
 window-rule {
-    match app-id="ripdrag"
+    match app-id="^(it\\.catboy\\.)?ripdrag$"
     open-focused false
     open-floating true
     default-floating-position x=50 y=30 relative-to="bottom-right"
@@ -67,17 +46,17 @@ layer-rule {
 }
 
 window-rule {
-    match app-id="^mpv"
+    match app-id="^mpv$"
     open-fullscreen true
 }
 
 window-rule {
-    match app-id="^ncmpcpp-floating"
+    match app-id="^ncmpcpp-floating$"
     open-floating true
 }
 
 window-rule {
-    match app-id="^btop"
+    match app-id="^btop$"
     open-floating true
     default-column-width { proportion 0.60; }
     default-window-height { proportion 0.65; }

@@ -8,6 +8,7 @@
   lib,
   libnotify,
   makeDesktopItem,
+  niri,
   symlinkJoin,
   wl-clipboard,
   writeShellApplication,
@@ -15,6 +16,7 @@
   database ? null,
   maxAttempts ? 3,
 }:
+assert builtins.isInt maxAttempts && maxAttempts >= 1;
 let
   bin = writeShellApplication {
     name = "keepass-menu";
@@ -26,18 +28,17 @@ let
       jq
       keepassxc
       libnotify
+      niri
       wl-clipboard
       wtype
     ];
-    text =
-      (
-        if database != null then
-          "DB=${lib.escapeShellArg database}\n"
-        else
-          ''DB="''${KEEPASS_DB:-$HOME/.local/share/PasswordDB/Passwords.kdbx}"'' + "\n"
-      )
-      + "MAX_ATTEMPTS=${toString maxAttempts}\n"
-      + builtins.readFile ./keepass-menu.sh;
+    runtimeEnv = {
+      MAX_ATTEMPTS = toString maxAttempts;
+    }
+    // lib.optionalAttrs (database != null) {
+      DEFAULT_DB = database;
+    };
+    text = builtins.readFile ./keepass-menu.sh;
   };
 
   desktopItem = makeDesktopItem {
@@ -46,12 +47,10 @@ let
     comment = "Fuzzel wrapper for keepassxc-cli";
     icon = "keepassxc";
     exec = lib.getExe bin;
-    terminal = false;
     categories = [
       "System"
       "Utility"
     ];
-    noDisplay = false;
   };
 in
 symlinkJoin {
@@ -60,5 +59,8 @@ symlinkJoin {
     bin
     desktopItem
   ];
-  meta.mainProgram = "keepass-menu";
+  meta = {
+    mainProgram = "keepass-menu";
+    platforms = lib.platforms.linux;
+  };
 }

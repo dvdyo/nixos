@@ -42,11 +42,12 @@ in
       wantedBy = [ "graphical-session.target" ];
       partOf = [ "graphical-session.target" ];
       after = [ "graphical-session.target" ];
+      unitConfig.ConditionEnvironment = "WAYLAND_DISPLAY";
 
       serviceConfig = {
         ExecStart = lib.getExe pkgs.gammastep;
         Restart = "on-failure";
-        RestartSec = 3;
+        RestartSec = "3s";
       };
     };
   };

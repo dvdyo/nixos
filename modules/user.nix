@@ -17,7 +17,6 @@ in
   options.my.user = {
     name = mkOption {
       type = types.str;
-      default = "dvd";
       description = "Primary user account name.";
     };
 
@@ -35,7 +34,7 @@ in
 
     flakePath = mkOption {
       type = types.str;
-      default = "/home/${cfg.name}/nixos-v2";
+      default = "${config.users.users.${cfg.name}.home}/nixos";
       description = "Local path to this NixOS flake (used by nh).";
     };
   };
@@ -49,14 +48,12 @@ in
     };
 
     hjem = {
+      # Required for hjem-impure revert semantics (overwrites managed dotfiles on rebuild).
       clobberByDefault = true;
       extraModules = [
         inputs.hjem-impure.hjemModules.default
       ];
-      users.${cfg.name} = {
-        enable = true;
-        impure.enable = true;
-      };
+      users.${cfg.name}.impure.enable = true;
     };
   };
 }

@@ -10,12 +10,12 @@ find_position = { fg = "#e78a4e", bg = "reset", bold = true, italic = true }
 symlink_target = { italic = true }
 
 marker_copied   = { fg = "#89b482", bg = "#89b482" }
-marker_cut      = { fg = "#c78bca", bg = "#c78bca" }
+marker_cut      = { fg = "#d3869b", bg = "#d3869b" }
 marker_marked   = { fg = "#7daea3", bg = "#7daea3" }
 marker_selected = { fg = "#ddc7a1", bg = "#ddc7a1" }
 
 count_copied   = { fg = "#1d2021", bg = "#89b482" }
-count_cut      = { fg = "#1d2021", bg = "#c78bca" }
+count_cut      = { fg = "#1d2021", bg = "#d3869b" }
 count_selected = { fg = "#1d2021", bg = "#ddc7a1" }
 
 border_symbol = "│"
@@ -58,7 +58,7 @@ progress_error  = { fg = "#ea6962", bg = "#32302f" }
 cols            = 3
 mask            = { bg = "#32302f" }
 cand            = { fg = "#7daea3" }
-rest            = { fg = "#8b7e6b" }
+rest            = { fg = "#928374" }
 desc            = { fg = "#e78a4e" }
 separator       = "  "
 separator_style = { fg = "#504945" }
@@ -76,16 +76,16 @@ btn_labels = [ "  [Y]es  ", "  (N)o  " ]
 border = { fg = "#7daea3" }
 title  = { fg = "#7daea3" }
 tbl_col  = { fg = "#7daea3" }
-tbl_cell = { fg = "#d8b565", reversed = true }
+tbl_cell = { fg = "#d8a657", reversed = true }
 
 [notify]
 title_info  = { fg = "#89b482" }
 title_warn  = { fg = "#ddc7a1" }
-title_error = { fg = "#c78bca" }
+title_error = { fg = "#ea6962" }
 
 [pick]
 border   = { fg = "#7daea3" }
-active   = { fg = "#c78bca", bold = true }
+active   = { fg = "#d3869b", bold = true }
 inactive = {}
 
 [input]
@@ -106,18 +106,20 @@ hovered = { underline = true }
 
 [help]
 on      = { fg = "#7daea3" }
-run     = { fg = "#c78bca" }
+run     = { fg = "#d3869b" }
 desc    = {}
 hovered = { reversed = true, bold = true }
 footer  = { fg = "#32302f", bg = "#7c6f64" }
 
 [filetype]
 rules = [
-  { mime = "image/*", fg = "#c78bca" },
-  { mime = "{audio,video}/*", fg = "#d8b565" },
-  { mime = "application/*zip", fg = "#ea6962" },
+  { mime = "image/*", fg = "#d3869b" },
+  { mime = "{audio,video}/*", fg = "#d8a657" },
+  { mime = "application/{*zip,vnd.rar,zstd}", fg = "#ea6962" },
   { mime = "application/x-{tar,bzip*,7z-compressed,xz,rar}", fg = "#ea6962" },
   { mime = "application/{pdf,doc,rtf,vnd.*}", fg = "#89b482" },
+  { url = "*", is = "orphan", fg = "#1d2021", bg = "#ea6962" },
+  { url = "*", is = "exec", fg = "#a9b665" },
   { url = "*", fg = "#d4be98" },
   { url = "*/", fg = "#7daea3" },
 ]

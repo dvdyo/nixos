@@ -47,30 +47,29 @@ in
 
     preferencesStatus = "default";
     preferences = {
-      "services.sync.declinedEngines" = "";
       "sidebar.verticalTabs" = true;
       "sidebar.main.tools" = "";
       "privacy.globalprivacycontrol.enabled" = true;
       "media.eme.enabled" = true;
+      "media.hardware-video-decoding.force-enabled" = true;
+      "media.webspeech.synth.dont_notify_on_error" = true;
       "browser.aboutConfig.showWarning" = false;
       "browser.warnOnQuitShortcut" = false;
       "browser.link.open_newwindow.override.external" = 7;
-      "media.webspeech.synth.dont_notify_on_error" = true;
       "browser.urlbar.suggest.calculator" = true;
       "browser.urlbar.unitConversion.enabled" = true;
       "browser.urlbar.trimHttps" = true;
-      "browser.urlbar.suggest.searches" = true;
-      "browser.toolbars.bookmarks.visibility" = "never";
-      "services.sync.engine.tabs" = false;
-      "media.ffmpeg.vaapi.enabled" = true;
-      "layers.acceleration.force-enabled" = true;
       "gfx.webrender.all" = true;
-      "browser.in-content.dark-mode" = true;
-      "ui.systemUsesDarkTheme" = true;
-      "widget.use-xdg-desktop-portal.file-picker" = 1;
-      "extensions.autoDisableScopes" = 0;
+      "layout.css.prefers-color-scheme.content-override" = 0;
       "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
     };
+
+    # Prefs outside Policies.Preferences prefix allowlist (widget.*, services.*).
+    autoConfig = ''
+      defaultPref("widget.use-xdg-desktop-portal.file-picker", 1);
+      defaultPref("services.sync.declinedEngines", "");
+      defaultPref("services.sync.engine.tabs", false);
+    '';
 
     policies = {
       DontCheckDefaultBrowser = true;
@@ -80,7 +79,6 @@ in
       DisplayBookmarksToolbar = "never";
       DisplayMenuBar = "never";
       OverrideFirstRunPage = "";
-      HardwareAcceleration = true;
       TranslateEnabled = true;
       PromptForDownloadLocation = false;
       PictureInPicture.Enabled = false;
@@ -109,8 +107,6 @@ in
         TopSites = false;
         SponsoredTopSites = false;
         Highlights = false;
-        Pocket = false;
-        SponsoredPocket = false;
         Stories = false;
         SponsoredStories = false;
         Snippets = false;
@@ -197,12 +193,9 @@ in
 
   hjem.users.${user}.files = {
     ".mozilla/firefox/${user}/chrome/userChrome.css".source = ./userChrome.css;
-    ".mozilla/firefox/${user}/bookmarks.html".source = ./bookmarks.html;
   };
 
-  # Seed profiles.ini ONLY when absent (tmpfiles 'C' skips existing files without
-  # backing up or replacing them, unlike hjem's smfh clobber = false which still renames
-  # existing files to .backup-* and replaces them — protecting existing profiles).
+  # Seed profiles.ini only when absent so existing profiles are never backed up or replaced.
   systemd.user.tmpfiles.users.${user}.rules = [
     "d %h/.mozilla/firefox 0755 - - -"
     "C %h/.mozilla/firefox/profiles.ini 0644 - - - ${profilesIni}"

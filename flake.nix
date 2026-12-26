@@ -1,5 +1,5 @@
 {
-  description = "DVD's NixOS Configuration (v2)";
+  description = "DVD's NixOS Configuration";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -27,11 +27,7 @@
   };
 
   outputs =
-    inputs@{
-      self,
-      flake-parts,
-      ...
-    }:
+    inputs@{ flake-parts, ... }:
     flake-parts.lib.mkFlake { inherit inputs; } {
       systems = [ "x86_64-linux" ];
 
@@ -40,41 +36,43 @@
         ./pkgs
       ];
 
-      flake = {
-        checks.x86_64-linux.fa507nur = self.nixosConfigurations.fa507nur.config.system.build.toplevel;
-
-        templates = {
-          wifi-toys = {
-            path = ./templates/wifi-toys;
-            description = "Wi-Fi & password auditing devShell";
-          };
-        };
+      flake.templates.wifi-toys = {
+        path = ./templates/wifi-toys;
+        description = "Wi-Fi & password auditing devShell";
       };
 
       perSystem =
         { pkgs, ... }:
+        let
+          inherit (pkgs) lib;
+          nixSrc = lib.fileset.toSource {
+            root = ./.;
+            fileset = lib.fileset.fileFilter (file: file.hasExt "nix") ./.;
+          };
+        in
         {
-          formatter = pkgs.nixfmt;
+          formatter = pkgs.nixfmt-tree;
 
           checks = {
             statix = pkgs.runCommandLocal "check-statix" { } ''
-              ${pkgs.lib.getExe pkgs.statix} check ${self}
+              ${lib.getExe pkgs.statix} check ${nixSrc}
               touch $out
             '';
             deadnix = pkgs.runCommandLocal "check-deadnix" { } ''
-              ${pkgs.lib.getExe pkgs.deadnix} --fail ${self}
+              ${lib.getExe pkgs.deadnix} --fail ${nixSrc}
               touch $out
             '';
             formatting = pkgs.runCommandLocal "check-formatting" { } ''
-              find ${self} -name '*.nix' -exec ${pkgs.lib.getExe pkgs.nixfmt} --check {} +
+              find ${nixSrc} -name '*.nix' -exec ${lib.getExe pkgs.nixfmt} --check {} +
               touch $out
             '';
           };
 
-          devShells.default = pkgs.mkShell {
+          devShells.default = pkgs.mkShellNoCC {
             packages = [
               pkgs.nixd
               pkgs.nixfmt
+              pkgs.nixfmt-tree
               pkgs.statix
               pkgs.deadnix
             ];

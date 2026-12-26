@@ -11,8 +11,7 @@ in
 {
   programs.foot = {
     enable = true;
-    # Handled directly in system/shell/fish.nix; term = "xterm-256color" causes
-    # upstream foot/config.fish to exit early without installing OSC 133/7 hooks.
+    # Fish 4+ emits OSC 7/133 natively, and term = "xterm-256color" trips upstream's foot* guard.
     enableFishIntegration = false;
 
     settings = {
@@ -61,10 +60,12 @@ in
     after = [ "graphical-session.target" ];
     # Inherit the graphical session PATH instead of NixOS's minimal default PATH
     enableDefaultPath = false;
+    restartIfChanged = false;
+    unitConfig.ConditionEnvironment = "WAYLAND_DISPLAY";
 
     serviceConfig = {
       ExecStart = "${lib.getExe pkgs.foot} --server";
-      Restart = "always";
+      Restart = "on-failure";
       RestartSec = "1s";
     };
   };

@@ -1,7 +1,5 @@
 {
-  coreutils,
   fuzzel,
-  gnugrep,
   lib,
   libnotify,
   libvirt,
@@ -14,9 +12,7 @@ let
   bin = writeShellApplication {
     name = "vm-menu";
     runtimeInputs = [
-      coreutils
       fuzzel
-      gnugrep
       libnotify
       libvirt
       virt-manager
@@ -30,12 +26,10 @@ let
     comment = "Start, connect, shutdown, or reboot a libvirt VM";
     icon = "virt-manager";
     exec = lib.getExe bin;
-    terminal = false;
     categories = [
       "System"
       "Utility"
     ];
-    noDisplay = false;
   };
 in
 symlinkJoin {
@@ -44,5 +38,8 @@ symlinkJoin {
     bin
     desktopItem
   ];
-  meta.mainProgram = "vm-menu";
+  meta = {
+    mainProgram = "vm-menu";
+    platforms = lib.platforms.linux;
+  };
 }

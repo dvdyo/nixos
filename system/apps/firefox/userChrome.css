@@ -1,6 +1,7 @@
-/* Remove useless separator */
-.titlebar-spacer {
-  display: none;
+/* Remove titlebar spacers in vertical-tabs / nav-bar layout */
+#TabsToolbar .titlebar-spacer,
+#nav-bar > .titlebar-spacer {
+  display: none !important;
 }
 
 /* Remove bookmark star */

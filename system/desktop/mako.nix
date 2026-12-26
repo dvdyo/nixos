@@ -19,15 +19,15 @@ in
     wantedBy = [ "graphical-session.target" ];
     partOf = [ "graphical-session.target" ];
     after = [ "graphical-session.target" ];
+    unitConfig.ConditionEnvironment = "WAYLAND_DISPLAY";
     serviceConfig = {
       ExecStart = lib.getExe pkgs.mako;
-      Restart = "always";
+      Restart = "on-failure";
       RestartSec = "1s";
     };
   };
 
   hjem.users.${config.my.user.name}.xdg.config.files."mako/config".text = ''
-    # Mako Configuration (Gruvbox Material Dark)
     layer=overlay
     max-history=50
     sort=-time
@@ -43,15 +43,14 @@ in
     font=${p.font} 10
     background-color=${p.bg0}f0
     text-color=${p.fg0}
-    border-color=${p.bg0}
+    border-color=${p.bg5}
     progress-color=over ${p.blue}
 
     icons=1
     max-icon-size=48
-    icon-path=${pkgs.gruvbox-plus-icons}/share/icons/${p.iconTheme}
+    icon-path=${pkgs.gruvbox-plus-icons}/share/icons/${p.iconTheme}:/run/current-system/sw/share/icons/hicolor
 
     default-timeout=5000
-    ignore-timeout=0
 
     [urgency=critical]
     border-color=${p.red}

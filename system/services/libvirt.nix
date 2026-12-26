@@ -1,8 +1,17 @@
-{ config, ... }:
+{
+  config,
+  pkgs,
+  ...
+}:
 {
   virtualisation.libvirtd = {
     enable = true;
-    qemu.swtpm.enable = true;
+    onBoot = "ignore";
+    onShutdown = "shutdown";
+    qemu = {
+      package = pkgs.qemu_kvm;
+      swtpm.enable = true;
+    };
   };
 
   programs.virt-manager.enable = true;

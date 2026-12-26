@@ -1,18 +1,29 @@
 MENU=(fuzzel --dmenu --with-nth 2)
 
+escape_pango() {
+    local s="$1"
+    s=${s//&/'&amp;'}
+    s=${s//</'&lt;'}
+    s=${s//>/'&gt;'}
+    printf '%s' "$s"
+}
+
 notify_info() {
-    notify-send -a "Audio Menu" -- "$1" "$2" || true
+    notify-send -a "Audio Menu" -- "$1" "$(escape_pango "$2")" || true
 }
 
 notify_err() {
-    notify-send -a "Audio Menu" -u critical -- "Audio Menu" "$1" || true
+    notify-send -a "Audio Menu" -u critical -- "Audio Menu" "$(escape_pango "$1")" || true
 }
 
 get_default_id() {
     local target="$1"
-    local info
+    local info first_line=""
     info=$(wpctl inspect "$target" 2>/dev/null || true)
-    awk 'NR==1 && $1 == "id" { gsub(/,/, "", $2); if ($2 ~ /^[0-9]+$/) print $2 }' <<< "$info"
+    IFS= read -r first_line <<< "$info" || true
+    if [[ "$first_line" =~ ^[[:space:]]*id[[:space:]]+([0-9]+)(,|[[:space:]]|$) ]]; then
+        printf '%s\n' "${BASH_REMATCH[1]}"
+    fi
 }
 
 is_muted() {
@@ -29,6 +40,19 @@ strip_marker() {
         "○  "*) printf '%s\n' "${text#○  }" ;;
         *)      printf '%s\n' "$text" ;;
     esac
+}
+
+fetch_pw_dump() {
+    local dump
+    if ! dump=$(pw-dump 2>/dev/null); then
+        notify_err "Failed to query PipeWire (pw-dump)"
+        return 1
+    fi
+    if [ -z "$dump" ]; then
+        notify_err "PipeWire returned no audio state"
+        return 1
+    fi
+    printf '%s\n' "$dump"
 }
 
 list_nodes() {
@@ -48,7 +72,7 @@ list_nodes() {
           | (.info.props // {}) as $props
           | ($props["media.class"] // "" | tostring) as $mc
           | ($props["node.name"] // "" | tostring) as $name
-          | select($mc == $target_class)
+          | select($mc == $target_class or ($mc | startswith($target_class + "/")))
           | select(($name | endswith(".monitor")) | not)
           | select(($mc | ascii_downcase | contains("monitor")) | not)
           | (.id | tostring) as $id
@@ -79,11 +103,13 @@ list_nodes() {
 
 build_output_menu() {
     local sinks="$1"
-    printf '%s\n' "$sinks"
-    if is_muted @DEFAULT_AUDIO_SINK@; then
-        printf 'toggle-mute\t󰕾  Unmute output\n'
-    else
-        printf 'toggle-mute\t󰖁  Mute output\n'
+    if [ -n "$sinks" ]; then
+        printf '%s\n' "$sinks"
+        if is_muted @DEFAULT_AUDIO_SINK@; then
+            printf 'toggle-mute\t󰕾  Unmute output\n'
+        else
+            printf 'toggle-mute\t󰖁  Mute output\n'
+        fi
     fi
     printf 'inputs\t  Switch microphone (input)...\n'
 }
@@ -99,9 +125,9 @@ build_input_menu() {
 }
 
 input_menu() {
-    local dump="$1"
-    local default_source_id sources selection key label id desc err
+    local dump default_source_id sources selection key label id desc err
 
+    dump=$(fetch_pw_dump) || return 0
     default_source_id=$(get_default_id @DEFAULT_AUDIO_SOURCE@)
     if ! sources=$(list_nodes "$dump" "Audio/Source" "source" "$default_source_id"); then
         notify_err "Failed to parse PipeWire audio inputs"
@@ -157,24 +183,11 @@ input_menu() {
     esac
 }
 
-if ! dump=$(pw-dump 2>/dev/null); then
-    notify_err "Failed to query PipeWire (pw-dump)"
-    exit 1
-fi
-if [ -z "$dump" ]; then
-    notify_err "PipeWire returned no audio state"
-    exit 1
-fi
-
 while true; do
+    dump=$(fetch_pw_dump) || exit 1
     default_sink_id=$(get_default_id @DEFAULT_AUDIO_SINK@)
     if ! sinks=$(list_nodes "$dump" "Audio/Sink" "sink" "$default_sink_id"); then
         notify_err "Failed to parse PipeWire audio outputs"
-        exit 1
-    fi
-
-    if [ -z "$sinks" ]; then
-        notify_err "No audio output devices found"
         exit 1
     fi
 
@@ -217,7 +230,7 @@ while true; do
             exit 0
             ;;
         inputs)
-            input_menu "$dump"
+            input_menu
             ;;
         *)
             exit 0

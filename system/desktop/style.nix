@@ -10,35 +10,48 @@ let
   p = myLib.palette;
   ini = pkgs.formats.ini { };
 
-  gtkSettings = ini.generate "gtk-settings.ini" {
-    Settings = {
+  gtkCommonSettings = {
+    gtk-icon-theme-name = p.iconTheme;
+    gtk-cursor-theme-name = p.cursorTheme;
+    gtk-cursor-theme-size = p.cursorSize;
+    gtk-font-name = "${p.font} 11";
+    gtk-enable-event-sounds = 0;
+    gtk-enable-input-feedback-sounds = 0;
+    gtk-xft-antialias = 1;
+    gtk-xft-hinting = 1;
+    gtk-xft-hintstyle = "hintslight";
+    gtk-xft-rgba = "rgb";
+  };
+
+  gtk3Settings = ini.generate "gtk3-settings.ini" {
+    Settings = gtkCommonSettings // {
       gtk-theme-name = "gruvbox-dark";
-      gtk-icon-theme-name = p.iconTheme;
-      gtk-cursor-theme-name = p.cursorTheme;
-      gtk-cursor-theme-size = p.cursorSize;
-      gtk-font-name = "${p.font} 11";
       gtk-application-prefer-dark-theme = true;
-      gtk-enable-event-sounds = 0;
-      gtk-enable-input-feedback-sounds = 0;
-      gtk-xft-antialias = 1;
-      gtk-xft-hinting = 1;
-      gtk-xft-hintstyle = "hintslight";
-      gtk-xft-rgba = "rgb";
     };
   };
 
-  qtctConf = ''
+  gtk4Settings = ini.generate "gtk4-settings.ini" {
+    Settings = gtkCommonSettings;
+  };
+
+  gtkBookmarks = pkgs.writeText "gtk3-bookmarks" ''
+    file://${home}/Documents Documents
+    file://${home}/Downloads Downloads
+    file://${home}/Pictures Pictures
+    file://${home}/Videos Videos
+  '';
+
+  mkQtctConf = weight: ''
     [Appearance]
     style=kvantum
     icon_theme=${p.iconTheme}
 
     [Fonts]
-    fixed="${p.font},11,-1,5,50,0,0,0,0,0"
-    general="${p.font},11,-1,5,50,0,0,0,0,0"
+    fixed="${p.font},11,-1,5,${toString weight},0,0,0,0,0"
+    general="${p.font},11,-1,5,${toString weight},0,0,0,0,0"
   '';
 in
 {
-  # --- Fonts ---
   fonts = {
     packages = [
       pkgs.corefonts
@@ -58,7 +71,14 @@ in
     };
   };
 
-  # --- Qt Theming (Gruvbox Kvantum) ---
+  programs.dconf.profiles.user.databases = [
+    {
+      settings."org/gnome/desktop/interface" = {
+        color-scheme = "prefer-dark";
+      };
+    }
+  ];
+
   qt = {
     enable = true;
     platformTheme = "qt5ct";
@@ -66,6 +86,8 @@ in
   };
 
   environment = {
+    pathsToLink = [ "/share/Kvantum" ];
+
     systemPackages = [
       pkgs.gruvbox-dark-gtk
       pkgs.gruvbox-plus-icons
@@ -73,7 +95,6 @@ in
       (pkgs.gruvbox-kvantum.override { variant = "Gruvbox-Dark-Blue"; })
     ];
 
-    # --- Wayland, Cursor, GTK & Qt Session Environment ---
     sessionVariables = {
       GTK2_RC_FILES = "${home}/.gtkrc-2.0";
       XCURSOR_THEME = p.cursorTheme;
@@ -81,12 +102,15 @@ in
       QT_QPA_PLATFORM = "wayland;xcb";
       QT_WAYLAND_DISABLE_WINDOWDECORATION = "1";
       ELECTRON_OZONE_PLATFORM_HINT = "auto";
-      QSG_RENDER_LOOP = "threaded";
       SAL_USE_VCLPLUGIN = "gtk3";
     };
   };
 
-  # --- GTK2, GTK3, GTK4/libadwaita & Qt User Dotfiles via Hjem ---
+  systemd.user.tmpfiles.users.${user}.rules = [
+    "d %h/.config/gtk-3.0 0755 - - -"
+    "C %h/.config/gtk-3.0/bookmarks 0644 - - - ${gtkBookmarks}"
+  ];
+
   hjem.users.${user} = {
     files.".gtkrc-2.0".text = ''
       gtk-theme-name="gruvbox-dark"
@@ -97,8 +121,8 @@ in
     '';
 
     xdg.config.files = {
-      "gtk-3.0/settings.ini".source = gtkSettings;
-      "gtk-4.0/settings.ini".source = gtkSettings;
+      "gtk-3.0/settings.ini".source = gtk3Settings;
+      "gtk-4.0/settings.ini".source = gtk4Settings;
 
       "gtk-3.0/gtk.css".text = ''
         scrollbar {
@@ -107,16 +131,8 @@ in
         }
       '';
 
-      "gtk-3.0/bookmarks".text = ''
-        file://${home}/Documents Documents
-        file://${home}/Downloads Downloads
-        file://${home}/Pictures Pictures
-        file://${home}/Videos Videos
-      '';
-
       # gruvbox-dark-gtk has no gtk-4.0 theme; style libadwaita via per-user CSS
       "gtk-4.0/gtk.css".text = ''
-        /* Gruvbox Material Dark — GTK4 / libadwaita overrides */
         @define-color accent_color ${p.orange};
         @define-color accent_bg_color ${p.orange};
         @define-color accent_fg_color ${p.bgHard};
@@ -166,8 +182,8 @@ in
         @define-color scrollbar_outline_color rgba(0, 0, 0, 0.5);
       '';
 
-      "qt5ct/qt5ct.conf".text = qtctConf;
-      "qt6ct/qt6ct.conf".text = qtctConf;
+      "qt5ct/qt5ct.conf".text = mkQtctConf 50;
+      "qt6ct/qt6ct.conf".text = mkQtctConf 400;
       "Kvantum/kvantum.kvconfig".text = ''
         [General]
         theme=Gruvbox-Dark-Blue

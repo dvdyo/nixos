@@ -1,14 +1,23 @@
+DB="${KEEPASS_DB:-${DEFAULT_DB:-$HOME/.local/share/PasswordDB/Passwords.kdbx}}"
 PW_MENU=(fuzzel --dmenu --lines=0 --width=70)
 LIST_MENU=(fuzzel --dmenu --width=50)
 ACTION_MENU=(fuzzel --dmenu --lines=6 --width=50)
 TAB=$'\t'
 
+escape_pango() {
+    local s="$1"
+    s=${s//&/'&amp;'}
+    s=${s//</'&lt;'}
+    s=${s//>/'&gt;'}
+    printf '%s' "$s"
+}
+
 notify_info() {
-    notify-send -h int:transient:1 "KeePass Menu" "$1" || true
+    notify-send -h int:transient:1 -- "KeePass Menu" "$(escape_pango "$1")" || true
 }
 
 notify_err() {
-    notify-send -u critical "KeePass Menu" "$1" || true
+    notify-send -u critical -- "KeePass Menu" "$(escape_pango "$1")" || true
 }
 
 cleanup() {
@@ -21,7 +30,7 @@ trap cleanup EXIT
 
 fetch_user() {
     if ! user=$(printf '%s\n' "$password" | keepassxc-cli show -s -q -a UserName -- "$DB" "$entry" 2>"$errfile"); then
-        notify_err "Failed to retrieve username for '$entry': $(cat "$errfile")"
+        notify_err "Failed to retrieve username for '$entry': $(<"$errfile")"
         exit 1
     fi
     if [ -z "$user" ]; then
@@ -32,7 +41,7 @@ fetch_user() {
 
 fetch_secret() {
     if ! secret=$(printf '%s\n' "$password" | keepassxc-cli show -s -q -a Password -- "$DB" "$entry" 2>"$errfile"); then
-        notify_err "Failed to retrieve password for '$entry': $(cat "$errfile")"
+        notify_err "Failed to retrieve password for '$entry': $(<"$errfile")"
         exit 1
     fi
     if [ -z "$secret" ]; then
@@ -44,7 +53,7 @@ fetch_secret() {
 fetch_totp() {
     local err_msg=""
     if ! totp=$(printf '%s\n' "$password" | keepassxc-cli show -q -t -- "$DB" "$entry" 2>"$errfile"); then
-        err_msg=$(cat "$errfile")
+        err_msg=$(<"$errfile")
         if [ -n "$err_msg" ]; then
             notify_err "Failed to retrieve TOTP for '$entry': $err_msg"
         else
@@ -53,7 +62,8 @@ fetch_totp() {
         exit 1
     fi
     totp=$(printf '%s\n' "$totp" | awk '
-        /^TOTP:[[:space:]]*/ {
+        /^Notes:/ { in_notes = 1 }
+        !in_notes && !found && /^TOTP:[[:space:]]*/ {
             sub(/^TOTP:[[:space:]]*/, "")
             sub(/[[:space:]]+$/, "")
             if ($0 != "") {
@@ -83,29 +93,30 @@ fetch_totp() {
 }
 
 get_focused_window() {
-    local json id app title label
-    command -v niri >/dev/null 2>&1 || return 0
-    command -v jq >/dev/null 2>&1 || return 0
-    json=$(niri msg -j focused-window 2>/dev/null) || return 0
-    id=$(jq -r 'if type == "object" and (.id != null) then (.id | tostring) else "" end' <<<"$json" 2>/dev/null || true)
-    [ -n "$id" ] || return 0
-    app=$(jq -r '.app_id // ""' <<<"$json" 2>/dev/null || true)
-    title=$(jq -r '.title // ""' <<<"$json" 2>/dev/null || true)
-    if [ -n "$app" ] && [ -n "$title" ]; then
-        label="$app - $title"
-    else
-        label="${app:-$title}"
-    fi
-    if [ "${#label}" -gt 48 ]; then
-        label="${label:0:45}..."
-    fi
-    printf '%s\t%s\n' "$id" "$label"
+    local json
+    command -v niri >/dev/null 2>&1 || return 1
+    json=$(niri msg -j focused-window 2>/dev/null) || return 1
+    # shellcheck disable=SC2016
+    jq -er '
+        select(type == "object" and .id != null)
+        | (.id | tostring) as $id
+        | ((.app_id // "") | tostring | gsub("[\t\r\n]+"; " ")) as $app
+        | ((.title // "") | tostring | gsub("[\t\r\n]+"; " ")) as $title
+        | (if $app != "" and $title != "" then "\($app) - \($title)"
+           elif $app != "" then $app
+           else $title end) as $raw
+        | (if ($raw | length) > 48 then ($raw[0:45] + "...") else $raw end) as $label
+        | "\($id)\t\($label)"
+    ' <<<"$json" 2>/dev/null
 }
 
 verify_focus() {
     local current current_id
-    [ -n "$target_id" ] || return 0
-    current=$(get_focused_window)
+    if [ -z "$target_id" ]; then
+        notify_err "No focused Niri window detected; refused to type (use Copy instead)"
+        exit 1
+    fi
+    current=$(get_focused_window || true)
     current_id="${current%%"$TAB"*}"
     if [ "$current_id" != "$target_id" ]; then
         notify_err "Focused window changed; aborted typing"
@@ -113,8 +124,17 @@ verify_focus() {
     fi
 }
 
+check_typeable() {
+    local text="$1" label="$2"
+    if [[ "$text" == *$'\n'* || "$text" == *$'\r'* ]]; then
+        notify_err "Refused to type $label containing newline (use Copy instead)"
+        exit 1
+    fi
+}
+
 type_text() {
-    if ! printf '%s' "$1" | wtype -; then
+    check_typeable "$1" "$2"
+    if ! printf '%s' "$1" | wtype -d 12 -; then
         notify_err "wtype failed to type $2"
         exit 1
     fi
@@ -122,28 +142,31 @@ type_text() {
 
 copy_sensitive() {
     local val="$1" label="$2" timeout="$3"
+    local val_hash
 
     if ! printf '%s' "$val" | wl-copy --sensitive; then
         notify_err "wl-copy --sensitive failed; refused to copy $label"
         exit 1
     fi
 
+    val_hash=$(printf '%s' "$val" | sha256sum)
     notify_info "Copied $label for $entry (clears in ${timeout}s)"
-    unset -v password entries user secret totp
+    unset -v val password entries user secret totp
     (
         sleep "$timeout"
-        if [[ "$(wl-paste --no-newline 2>/dev/null || true)" == "$val" ]]; then
+        local current_hash
+        if current_hash=$(wl-paste --no-newline 2>/dev/null | sha256sum) && [[ "$current_hash" == "$val_hash" ]]; then
             wl-copy --clear || true
         fi
     ) </dev/null >/dev/null 2>&1 &
 }
 
-if [ ! -f "$DB" ]; then
-    notify_err "Database not found: $DB"
+if [ ! -f "$DB" ] || [ ! -r "$DB" ]; then
+    notify_err "Database not found or unreadable: $DB"
     exit 1
 fi
 
-target_info=$(get_focused_window)
+target_info=$(get_focused_window || true)
 target_id="${target_info%%"$TAB"*}"
 target_label=""
 if [ -n "$target_id" ]; then
@@ -171,7 +194,7 @@ while [ "$attempt" -le "$MAX_ATTEMPTS" ]; do
     fi
 
     if [ "$attempt" -eq "$MAX_ATTEMPTS" ]; then
-        notify_err "Failed to unlock database after $MAX_ATTEMPTS attempts: $(cat "$errfile")"
+        notify_err "Failed to unlock database after $MAX_ATTEMPTS attempts: $(<"$errfile")"
         exit 1
     fi
     attempt=$((attempt + 1))
@@ -212,6 +235,8 @@ case "$action" in
     "Autotype (user + pass)")
         fetch_user
         fetch_secret
+        check_typeable "$user" "username"
+        check_typeable "$secret" "password"
         sleep 0.3
         verify_focus
         type_text "$user" "username"
@@ -219,22 +244,27 @@ case "$action" in
             notify_err "wtype failed to press Tab"
             exit 1
         fi
+        sleep 0.05
+        verify_focus
         type_text "$secret" "password"
         ;;
     "Type password")
         fetch_secret
+        check_typeable "$secret" "password"
         sleep 0.3
         verify_focus
         type_text "$secret" "password"
         ;;
     "Type username")
         fetch_user
+        check_typeable "$user" "username"
         sleep 0.3
         verify_focus
         type_text "$user" "username"
         ;;
     "Type TOTP")
         fetch_totp
+        check_typeable "$totp" "TOTP"
         sleep 0.3
         verify_focus
         type_text "$totp" "TOTP"

@@ -1,12 +1,14 @@
 {
   config,
   lib,
+  myLib,
   pkgs,
   ...
 }:
 let
   cfg = config.my.niri;
   user = config.my.user.name;
+  p = myLib.palette;
 
   baseConfigFiles = [
     ./input.kdl
@@ -14,9 +16,24 @@ let
     ./binds.kdl
     ./animations.kdl
     ./overview.kdl
-    ./cursor.kdl
     ./windowrules.kdl
   ];
+
+  cursorConfig = ''
+    cursor {
+        xcursor-theme "${p.cursorTheme}"
+        xcursor-size ${toString p.cursorSize}
+
+        hide-when-typing
+        hide-after-inactive-ms 1000
+    }
+  '';
+
+  configText = lib.concatStringsSep "\n" (
+    map builtins.readFile baseConfigFiles
+    ++ [ cursorConfig ]
+    ++ map builtins.readFile cfg.extraConfigFiles
+  );
 in
 {
   options.my.niri.extraConfigFiles = lib.mkOption {
@@ -31,14 +48,12 @@ in
       useNautilus = false;
     };
 
-    # Niri 26.04 spawns xwayland-satellite natively on demand when present on PATH.
+    # Niri spawns xwayland-satellite on demand when present on PATH.
     environment.systemPackages = [
       pkgs.brightnessctl
       pkgs.xwayland-satellite
     ];
 
-    hjem.users.${user}.xdg.config.files."niri/config.kdl".text = lib.concatStringsSep "\n" (
-      map builtins.readFile (baseConfigFiles ++ cfg.extraConfigFiles)
-    );
+    hjem.users.${user}.xdg.config.files."niri/config.kdl".text = configText;
   };
 }

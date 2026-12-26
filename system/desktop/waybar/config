@@ -32,7 +32,7 @@
 
     "niri/language": {
       "format-en": "EN",
-      "format-ua": "UA",
+      "format-uk": "UA",
       "min-length": 5
     },
 
@@ -44,7 +44,7 @@
     },
 
     "backlight": {
-      "format": "{percent}% {icon} ",
+      "format": "{percent}% {icon}",
       "format-icons": ["󰃞", "󰃟", "󰃝", "󰃠"]
     },
 
@@ -68,7 +68,7 @@
       "format": "{capacity}% {icon}",
       "format-icons": ["", "", "", "", ""],
       "states": {
-        "critical": 5,
+        "critical": 10,
         "warning": 30
       },
       "events": {

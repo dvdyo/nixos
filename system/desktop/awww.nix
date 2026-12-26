@@ -32,11 +32,12 @@ in
     wantedBy = [ "graphical-session.target" ];
     partOf = [ "graphical-session.target" ];
     after = [ "graphical-session.target" ];
+    unitConfig.ConditionEnvironment = "WAYLAND_DISPLAY";
 
     serviceConfig = {
       ExecStart = awww-daemon;
       ExecStartPost = "${restoreWallpaper}";
-      Restart = "always";
+      Restart = "on-failure";
       RestartSec = "1s";
     };
   };

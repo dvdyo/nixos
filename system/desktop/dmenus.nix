@@ -23,15 +23,12 @@ in
     pkgs.pavucontrol
   ];
 
-  # Configure networkmanager_dmenu for fuzzel: pass `--cache /dev/null` via
-  # dmenu_command and set dmenu_passphrase.obscure = true so upstream appends
-  # `--password` on passphrase prompts (cmd_base is "fuzzel" after shlex.split).
+  # Upstream parses cmd_base = "fuzzel" via shlex.split, auto-appending --dmenu and --password.
   hjem.users.${user}.xdg.config.files."networkmanager-dmenu/config.ini".source =
     ini.generate "networkmanager-dmenu-config.ini"
       {
         dmenu = {
           dmenu_command = "fuzzel --cache /dev/null";
-          highlight = true;
           wifi_icons = "󰤯󰤟󰤢󰤥󰤨";
           format = "{name:<{max_len_name}s}  {sec:<{max_len_sec}s} {icon:>4}";
         };
@@ -39,6 +36,7 @@ in
           obscure = true;
         };
         editor = {
+          gui_if_available = false;
           terminal = "footclient";
         };
       };

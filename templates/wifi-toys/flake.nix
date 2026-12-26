@@ -8,24 +8,33 @@
   outputs =
     { nixpkgs, ... }:
     let
-      system = "x86_64-linux";
-      pkgs = nixpkgs.legacyPackages.${system};
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
+      forAllSystems = nixpkgs.lib.genAttrs systems;
     in
     {
-      devShells.${system}.default = pkgs.mkShell {
-        packages = [
-          # WPA auditing
-          pkgs.aircrack-ng
-          pkgs.airgeddon
-          pkgs.bully
-          pkgs.hcxtools
-          pkgs.hcxdumptool
-          pkgs.pixiewps
-          # Password auditing
-          pkgs.crunch
-          pkgs.hashcat
-          pkgs.hashcat-utils
-        ];
-      };
+      devShells = forAllSystems (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        {
+          default = pkgs.mkShellNoCC {
+            packages = [
+              pkgs.aircrack-ng
+              (pkgs.airgeddon.override { supportHashCracking = true; })
+              pkgs.bully
+              pkgs.crunch
+              pkgs.hashcat
+              pkgs.hashcat-utils
+              pkgs.hcxdumptool
+              pkgs.hcxtools
+              pkgs.pixiewps
+            ];
+          };
+        }
+      );
     };
 }

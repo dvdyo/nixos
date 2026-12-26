@@ -34,16 +34,11 @@ palette = 'gruvbox_material_dark'
 
 [palettes.gruvbox_material_dark]
 color_fg0 = '#d4be98'
-color_fg1 = '#ddc7a1'
-color_fg2 = '#c5b18e'
-color_fg3 = '#bdae93'
 color_fg4 = '#a89984'
 
 color_bg0 = '#282828'
-color_bg1 = '#3c3836'
-color_bg2 = '#504945'
-color_bg3 = '#665c54'
-color_bg4 = '#7c6f64'
+color_bg1 = '#32302f'
+color_bg3 = '#45403d'
 
 color_red = '#ea6962'
 color_green = '#a9b665'
@@ -53,47 +48,18 @@ color_purple = '#d3869b'
 color_aqua = '#89b482'
 color_orange = '#e78a4e'
 
-color_dim_red = '#a3433a'
-color_dim_green = '#6e7832'
-color_dim_yellow = '#8f7a30'
-color_dim_blue = '#4e7d74'
-color_dim_purple = '#87557a'
-color_dim_aqua = '#5c7e54'
-color_dim_orange = '#97522b'
-
 [os]
 disabled = false
 style = "bg:color_orange fg:color_bg0"
 
 [os.symbols]
-Windows = "󰍲"
-Ubuntu = "󰕈"
-SUSE = ""
-Raspbian = "󰐿"
-Mint = "󰣭"
-Macos = "󰀵"
-Manjaro = ""
 Linux = "󰌽"
-Gentoo = "󰣨"
-Fedora = "󰣛"
-Alpine = ""
-Amazon = ""
-Android = ""
-AOSC = ""
-Arch = "󰣇"
-Artix = "󰣇"
-EndeavourOS = ""
-CentOS = ""
-Debian = "󰣚"
-Redhat = "󱄛"
-RedHatEnterprise = "󱄛"
-Pop = ""
 NixOS = ""
 
 [username]
 show_always = true
 style_user = "bg:color_orange fg:color_bg0"
-style_root = "bg:color_orange fg:color_bg0"
+style_root = "bg:color_red fg:color_bg0"
 format = '[ $user ]($style)'
 
 [directory]
@@ -107,99 +73,94 @@ truncation_symbol = "…/"
 "Downloads" = " "
 "Music" = "󰝚 "
 "Pictures" = " "
-"Developer" = "󰲋 "
 
 [git_branch]
 symbol = ""
-style = "bg:color_aqua"
-format = '[[ $symbol $branch ](fg:color_bg0 bg:color_aqua)]($style)'
+style = "fg:color_bg0 bg:color_aqua"
+format = '[ $symbol $branch ]($style)'
 
 [git_status]
-style = "bg:color_aqua"
-format = '[[($all_status$ahead_behind )](fg:color_bg0 bg:color_aqua)]($style)'
+style = "fg:color_bg0 bg:color_aqua"
+format = '[($all_status$ahead_behind )]($style)'
 
 [nodejs]
 symbol = ""
-style = "bg:color_blue"
-format = '[[ $symbol( $version) ](fg:color_bg0 bg:color_blue)]($style)'
+style = "fg:color_bg0 bg:color_blue"
+format = '[ $symbol( $version) ]($style)'
 
 [bun]
 symbol = ""
-style = "bg:color_blue"
-format = '[[ $symbol( $version) ](fg:color_bg0 bg:color_blue)]($style)'
+style = "fg:color_bg0 bg:color_blue"
+format = '[ $symbol( $version) ]($style)'
 
 [c]
 symbol = " "
-style = "bg:color_blue"
-format = '[[ $symbol( $version) ](fg:color_bg0 bg:color_blue)]($style)'
+style = "fg:color_bg0 bg:color_blue"
+format = '[ $symbol( $version) ]($style)'
 
 [cpp]
 symbol = " "
-style = "bg:color_blue"
-format = '[[ $symbol( $version) ](fg:color_bg0 bg:color_blue)]($style)'
+style = "fg:color_bg0 bg:color_blue"
+format = '[ $symbol( $version) ]($style)'
 
 [rust]
 symbol = ""
-style = "bg:color_blue"
-format = '[[ $symbol( $version) ](fg:color_bg0 bg:color_blue)]($style)'
+style = "fg:color_bg0 bg:color_blue"
+format = '[ $symbol( $version) ]($style)'
 
 [golang]
 symbol = ""
-style = "bg:color_blue"
-format = '[[ $symbol( $version) ](fg:color_bg0 bg:color_blue)]($style)'
+style = "fg:color_bg0 bg:color_blue"
+format = '[ $symbol( $version) ]($style)'
 
 [php]
 symbol = ""
-style = "bg:color_blue"
-format = '[[ $symbol( $version) ](fg:color_bg0 bg:color_blue)]($style)'
+style = "fg:color_bg0 bg:color_blue"
+format = '[ $symbol( $version) ]($style)'
 
 [java]
 symbol = ""
-style = "bg:color_blue"
-format = '[[ $symbol( $version) ](fg:color_bg0 bg:color_blue)]($style)'
+style = "fg:color_bg0 bg:color_blue"
+format = '[ $symbol( $version) ]($style)'
 
 [kotlin]
 symbol = ""
-style = "bg:color_blue"
-format = '[[ $symbol( $version) ](fg:color_bg0 bg:color_blue)]($style)'
+style = "fg:color_bg0 bg:color_blue"
+format = '[ $symbol( $version) ]($style)'
 
 [haskell]
 symbol = ""
-style = "bg:color_blue"
-format = '[[ $symbol( $version) ](fg:color_bg0 bg:color_blue)]($style)'
+style = "fg:color_bg0 bg:color_blue"
+format = '[ $symbol( $version) ]($style)'
 
 [python]
 symbol = ""
-style = "bg:color_blue"
-format = '[[ $symbol( $version) ](fg:color_bg0 bg:color_blue)]($style)'
+style = "fg:color_bg0 bg:color_blue"
+format = '[ $symbol( $version) ]($style)'
 
 [docker_context]
 symbol = ""
-style = "bg:color_bg3"
-format = '[[ $symbol( $context) ](fg:color_blue bg:color_bg3)]($style)'
+style = "fg:color_blue bg:color_bg3"
+format = '[ $symbol( $context) ]($style)'
 
 [conda]
-style = "bg:color_bg3"
-format = '[[ $symbol( $environment) ](fg:color_blue bg:color_bg3)]($style)'
+style = "fg:color_blue bg:color_bg3"
+format = '[ $symbol( $environment) ]($style)'
 
 [pixi]
-style = "bg:color_bg3"
-format = '[[ $symbol( $version)( $environment) ](fg:color_fg0 bg:color_bg3)]($style)'
+style = "fg:color_fg0 bg:color_bg3"
+format = '[ $symbol( $version)( $environment) ]($style)'
 
 [time]
 disabled = false
 time_format = "%R"
-style = "bg:color_bg1"
-format = '[[  $time ](fg:color_fg4 bg:color_bg1)]($style)'
-
-[line_break]
-disabled = false
+style = "fg:color_fg4 bg:color_bg1"
+format = '[  $time ]($style)'
 
 [character]
-disabled = false
 success_symbol = '[➤](bold fg:color_green)'
 error_symbol = '[➤](bold fg:color_red)'
-vimcmd_symbol = '[➤](bold fg:color_green)'
+vimcmd_symbol = '[◀](bold fg:color_orange)'
 vimcmd_replace_one_symbol = '[►](bold fg:color_purple)'
 vimcmd_replace_symbol = '[►](bold fg:color_purple)'
 vimcmd_visual_symbol = '[►](bold fg:color_yellow)'

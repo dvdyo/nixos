@@ -21,7 +21,7 @@ in
           line-number = "relative";
           cursorline = true;
           color-modes = true;
-          idle-timeout = 0;
+          idle-timeout = 250;
           bufferline = "multiple";
           true-color = true;
           lsp.display-messages = true;
@@ -30,7 +30,11 @@ in
               "mode"
               "spinner"
             ];
-            center = [ "file-name" ];
+            center = [
+              "file-name"
+              "read-only-indicator"
+              "file-modification-indicator"
+            ];
             right = [
               "diagnostics"
               "selections"

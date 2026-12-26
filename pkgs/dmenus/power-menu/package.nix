@@ -10,91 +10,127 @@
   writeShellApplication,
 }:
 let
-  mkPowerScript =
+  mkPowerAction =
     {
       name,
-      scriptFile,
-      extraRuntimeInputs ? [ ],
-      withLib ? true,
+      desktopName,
+      comment,
+      icon,
+      cmd,
+      runtimeInputs,
+      prompt ? null,
+      captureErr ? true,
     }:
-    writeShellApplication {
-      inherit name;
-      runtimeInputs = [ libnotify ] ++ lib.optionals withLib [ fuzzel ] ++ extraRuntimeInputs;
-      text = lib.concatMapStrings (f: builtins.readFile f + "\n") (
-        lib.optional withLib ./lib.sh ++ [ scriptFile ]
-      );
-    };
+    let
+      bin = writeShellApplication {
+        inherit name;
+        runtimeInputs = [ libnotify ] ++ lib.optionals (prompt != null) [ fuzzel ] ++ runtimeInputs;
+        text = ''
+          ${
+            lib.optionalString (prompt != null) ''
+              ans=$(printf 'No\nYes\n' | fuzzel --dmenu --lines=2 --width=30 --prompt ${lib.escapeShellArg "${prompt}? "}) || exit 0
+              [ "$ans" = "Yes" ] || exit 0
+            ''
+          }${
+            if captureErr then
+              ''
+                if ! err=$(${cmd} 2>&1); then
+                  msg="${desktopName} failed''${err:+: $err}"
+                  msg=''${msg//&/'&amp;'}
+                  msg=''${msg//</'&lt;'}
+                  msg=''${msg//>/'&gt;'}
+                  notify-send -u critical -- "Power menu" "$msg" || true
+                  exit 1
+                fi
+              ''
+            else
+              ''
+                if ! ${cmd}; then
+                  notify-send -u critical -- "Power menu" "${desktopName} failed" || true
+                  exit 1
+                fi
+              ''
+          }
+        '';
+      };
+      desktopItem = makeDesktopItem {
+        inherit
+          name
+          desktopName
+          comment
+          icon
+          ;
+        exec = lib.getExe bin;
+        categories = [
+          "System"
+          "Utility"
+        ];
+      };
+    in
+    [
+      bin
+      desktopItem
+    ];
 
-  mkPowerDesktopItem =
-    name: desktopName: comment: icon: pkg:
-    makeDesktopItem {
-      inherit
-        name
-        desktopName
-        comment
-        icon
-        ;
-      exec = lib.getExe pkg;
-      terminal = false;
-      categories = [
-        "System"
-        "Utility"
-      ];
-      noDisplay = false;
-    };
-
-  poweroff = mkPowerScript {
-    name = "power-off";
-    scriptFile = ./poweroff.sh;
-    extraRuntimeInputs = [ systemd ];
-  };
-  reboot = mkPowerScript {
-    name = "power-reboot";
-    scriptFile = ./reboot.sh;
-    extraRuntimeInputs = [ systemd ];
-  };
-  softReboot = mkPowerScript {
-    name = "power-soft-reboot";
-    scriptFile = ./soft-reboot.sh;
-    extraRuntimeInputs = [ systemd ];
-  };
-  rebootUefi = mkPowerScript {
-    name = "power-reboot-uefi";
-    scriptFile = ./reboot-uefi.sh;
-    extraRuntimeInputs = [ systemd ];
-  };
-  lock = mkPowerScript {
-    name = "power-lock";
-    scriptFile = ./lock.sh;
-    extraRuntimeInputs = [ gtklock ];
-    withLib = false;
-  };
-  logout = mkPowerScript {
-    name = "power-logout";
-    scriptFile = ./logout.sh;
-    extraRuntimeInputs = [ niri ];
-  };
+  actions = [
+    {
+      name = "power-off";
+      desktopName = "Power Off";
+      comment = "Shut down the system";
+      icon = "system-shutdown";
+      prompt = "Power off";
+      cmd = "systemctl poweroff";
+      runtimeInputs = [ systemd ];
+    }
+    {
+      name = "power-reboot";
+      desktopName = "Reboot";
+      comment = "Restart the system";
+      icon = "system-reboot";
+      prompt = "Reboot";
+      cmd = "systemctl reboot";
+      runtimeInputs = [ systemd ];
+    }
+    {
+      name = "power-soft-reboot";
+      desktopName = "Soft Reboot";
+      comment = "Restart userspace without firmware reinit";
+      icon = "system-reboot";
+      prompt = "Soft reboot";
+      cmd = "systemctl soft-reboot";
+      runtimeInputs = [ systemd ];
+    }
+    {
+      name = "power-reboot-uefi";
+      desktopName = "Reboot to UEFI";
+      comment = "Restart into UEFI firmware setup";
+      icon = "system-reboot";
+      prompt = "Reboot to UEFI";
+      cmd = "systemctl reboot --firmware-setup";
+      runtimeInputs = [ systemd ];
+    }
+    {
+      name = "power-lock";
+      desktopName = "Lock";
+      comment = "Lock the screen";
+      icon = "system-lock-screen";
+      cmd = "gtklock -d";
+      captureErr = false; # Daemonizing locker keeps stdout/stderr open under $()
+      runtimeInputs = [ gtklock ];
+    }
+    {
+      name = "power-logout";
+      desktopName = "Log Out";
+      comment = "End the current session";
+      icon = "system-log-out";
+      prompt = "Log out";
+      cmd = "niri msg action quit --skip-confirmation";
+      runtimeInputs = [ niri ];
+    }
+  ];
 in
 symlinkJoin {
   name = "power-menu";
-  paths = [
-    poweroff
-    reboot
-    softReboot
-    rebootUefi
-    lock
-    logout
-    (mkPowerDesktopItem "power-off" "Power Off" "Shut down the system" "system-shutdown" poweroff)
-    (mkPowerDesktopItem "power-reboot" "Reboot" "Restart the system" "system-reboot" reboot)
-    (mkPowerDesktopItem "power-soft-reboot" "Soft Reboot" "Restart userspace without firmware reinit"
-      "system-reboot"
-      softReboot
-    )
-    (mkPowerDesktopItem "power-reboot-uefi" "Reboot to UEFI" "Restart into UEFI firmware setup"
-      "system-reboot"
-      rebootUefi
-    )
-    (mkPowerDesktopItem "power-lock" "Lock" "Lock the screen" "system-lock-screen" lock)
-    (mkPowerDesktopItem "power-logout" "Log Out" "End the current session" "system-log-out" logout)
-  ];
+  paths = lib.concatMap mkPowerAction actions;
+  meta.platforms = lib.platforms.linux;
 }

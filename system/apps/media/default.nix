@@ -21,6 +21,29 @@ let
   };
 
   ncmpcppWithVis = pkgs.ncmpcpp.override { visualizerSupport = true; };
+
+  json = pkgs.formats.json { };
+  cleanMicPreset = lib.importJSON ./easyeffects/clean-mic.json;
+  cleanMicBase = builtins.removeAttrs cleanMicPreset.input [ "rnnoise#0" ];
+  swapDenoiser = plugin: if plugin == "rnnoise#0" then "deepfilternet#0" else plugin;
+  cleanMicDeepfilterJson = json.generate "clean-mic-deepfilter.json" {
+    input = cleanMicBase // {
+      plugins_order = map swapDenoiser cleanMicPreset.input.plugins_order;
+      "deepfilternet#0" = {
+        attenuation-limit = 100.0;
+        bypass = false;
+        input-gain = 0.0;
+        max-df-processing-threshold = 20.0;
+        max-erb-processing-threshold = 30.0;
+        min-processing-buffer = 0;
+        min-processing-threshold = -10.0;
+        model = "DeepFilterNet";
+        mono-processing = false;
+        output-gain = 0.0;
+        post-filter-beta = 0.02;
+      };
+    };
+  };
 in
 {
   options.my.mpv.displayFpsOverride = lib.mkOption {
@@ -30,11 +53,9 @@ in
   };
 
   config = {
-    # Native NixOS OBS Studio with plugins
     programs.obs-studio = {
       enable = true;
       plugins = [
-        pkgs.obs-studio-plugins.wlrobs
         pkgs.obs-studio-plugins.obs-vaapi
         pkgs.obs-studio-plugins.obs-vkcapture
         pkgs.obs-studio-plugins.obs-pipewire-audio-capture
@@ -52,19 +73,21 @@ in
       pkgs.zathura
     ];
 
-    # --- User Services & Directories: MPD & EasyEffects ---
     systemd.user = {
       services = {
         mpd = {
           description = "Music Player Daemon";
+          wants = [ "systemd-tmpfiles-setup.service" ];
           after = [
             "network.target"
             "sound.target"
             "pipewire.service"
+            "systemd-tmpfiles-setup.service"
           ];
           wantedBy = [ "default.target" ];
           serviceConfig = {
-            ExecStart = "${lib.getExe pkgs.mpd} --no-daemon %h/.config/mpd/mpd.conf";
+            Type = "notify";
+            ExecStart = "${lib.getExe pkgs.mpd} --systemd %h/.config/mpd/mpd.conf";
             Restart = "on-failure";
           };
         };
@@ -92,7 +115,6 @@ in
       ];
     };
 
-    # --- User Dotfiles via Hjem ---
     hjem.users.${user}.xdg = {
       config.files = {
         "mpv/mpv.conf".text = ''
@@ -101,10 +123,8 @@ in
           profile=high-quality
           hwdec=auto-safe
 
-          # Scaling
-          scale=ewa_lanczos
+          # Chroma scaling (luma/downscaling handled by profile=high-quality)
           cscale=ewa_lanczos
-          dscale=mitchell
 
           # Debanding
           deband=yes
@@ -113,9 +133,10 @@ in
           deband-range=16
 
           # Streaming
-          ytdl-format=bestvideo+bestaudio
+          ytdl-format=bestvideo+bestaudio/best
 
           # OSD (handled by uosc)
+          osc=no
           osd-bar=no
           border=no
           osd-font=${p.font}
@@ -138,11 +159,10 @@ in
         "mpd/mpd.conf".text = ''
           music_directory     "${home}/Music"
           playlist_directory  "${home}/.config/mpd/playlists"
-          db_file             "${home}/.config/mpd/database"
+          db_file             "${home}/.local/state/mpd/database"
           log_file            "syslog"
-          pid_file            "${home}/.config/mpd/pid"
-          state_file          "${home}/.config/mpd/state"
-          sticker_file        "${home}/.config/mpd/sticker.sql"
+          state_file          "${home}/.local/state/mpd/state"
+          sticker_file        "${home}/.local/state/mpd/sticker.sql"
           bind_to_address     "127.0.0.1"
           port                "6600"
           auto_update         "yes"
@@ -161,8 +181,8 @@ in
         '';
 
         "ncmpcpp/config".text = ''
-          ncmpcpp_directory = "~/.config/ncmpcpp"
           external_editor = "hx"
+          use_console_editor = "yes"
           message_delay_time = 1
           playlist_display_mode = "columns"
           browser_display_mode = "columns"
@@ -172,23 +192,17 @@ in
           centered_cursor = "yes"
           user_interface = "alternative"
           cyclic_scrolling = "yes"
-          mouse_support = "yes"
           mouse_list_scroll_whole_page = "yes"
-          lines_scrolled = "1"
-          header_visibility = "yes"
-          statusbar_visibility = "yes"
-          titles_visibility = "yes"
-          enable_window_title = "yes"
           progressbar_look = "=>-"
           now_playing_prefix = "$b"
           now_playing_suffix = "$/b"
           browser_playlist_prefix = "$2playlist$9 "
           selected_item_prefix = "$6"
           selected_item_suffix = "$9"
-          modified_item_prefix = "$3> "
+          modified_item_prefix = "$3> $9"
           song_status_format = "$7%t"
           song_list_format = "$1%n$9 $1%a$9 - $5%t$9 $R$1%l$9"
-          song_columns_list_format = "(20) [red]{a} (30) [green]{f} (30) [white]{t|f} (5) [blue]{l}"
+          song_columns_list_format = "(20) [red]{a} (30) [green]{b} (30) [white]{t|f} (5) [blue]{l}"
           visualizer_data_source = "${home}/.local/state/mpd/mpd.fifo"
           visualizer_output_name = "Visualizer FIFO"
           visualizer_in_stereo = "yes"
@@ -201,7 +215,7 @@ in
 
       data.files = {
         "easyeffects/input/clean-mic.json".source = ./easyeffects/clean-mic.json;
-        "easyeffects/input/clean-mic-deepfilter.json".source = ./easyeffects/clean-mic-deepfilter.json;
+        "easyeffects/input/clean-mic-deepfilter.json".source = cleanMicDeepfilterJson;
       };
     };
   };

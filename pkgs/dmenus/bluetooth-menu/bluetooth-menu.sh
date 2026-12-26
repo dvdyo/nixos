@@ -1,12 +1,31 @@
 MENU=(fuzzel --dmenu)
 TAB=$'\t'
 
+escape_pango() {
+    local s="$1"
+    s=${s//&/'&amp;'}
+    s=${s//</'&lt;'}
+    s=${s//>/'&gt;'}
+    printf '%s' "$s"
+}
+
 notify_err() {
-    notify-send -u critical "Bluetooth menu" "$1" || true
+    notify-send -u critical -- "Bluetooth menu" "$(escape_pango "$1")" || true
 }
 
 notify_ok() {
-    notify-send "Bluetooth menu" "$1" || true
+    notify-send -- "Bluetooth menu" "$(escape_pango "$1")" || true
+}
+
+has_bt_error() {
+    local out="$1" line
+    local err_re='^[[:space:]]*(Failed to |Device [^[:space:]]+ not available|No default controller|Invalid argument|Missing .* argument)|org\.bluez\.Error\.'
+    while IFS= read -r line; do
+        if [[ "$line" =~ $err_re ]]; then
+            return 0
+        fi
+    done <<<"$out"
+    return 1
 }
 
 run_bt_cmd() {
@@ -14,7 +33,7 @@ run_bt_cmd() {
     shift 2
     local out
     if out=$(bluetoothctl "$@" 2>&1); then
-        if grep -qi "fail" <<<"$out"; then
+        if has_bt_error "$out"; then
             notify_err "${err_prefix}${out:+: $out}"
         elif [ -n "$ok_msg" ]; then
             notify_ok "$ok_msg"
@@ -118,7 +137,8 @@ device_action_menu() {
     esac
 }
 
-if ! bluetoothctl show >/dev/null 2>&1; then
+show_out=$(bluetoothctl show 2>/dev/null || true)
+if [[ "$show_out" != *"Controller "* ]]; then
     notify_err "No Bluetooth controller found"
     exit 1
 fi
@@ -153,9 +173,6 @@ while true; do
             else
                 notify_err "Could not parse device address"
             fi
-            ;;
-        *)
-            : # unrecognized entry, redraw menu
             ;;
     esac
 done

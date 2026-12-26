@@ -6,6 +6,10 @@
 }:
 let
   cfg = config.my.disko;
+  btrfsOpts = [
+    "compress=zstd"
+    "noatime"
+  ];
   inherit (lib)
     mkEnableOption
     mkIf
@@ -83,56 +87,33 @@ in
                 subvolumes = {
                   "/root" = {
                     mountpoint = "/";
-                    mountOptions = [
-                      "subvol=root"
-                      "compress=zstd"
-                      "noatime"
-                    ];
+                    mountOptions = btrfsOpts;
                   };
                   "/persist" = {
                     mountpoint = "/persist";
-                    mountOptions = [
-                      "subvol=persist"
-                      "compress=zstd"
-                      "noatime"
-                    ];
+                    mountOptions = btrfsOpts;
                   };
                   "/log" = {
                     mountpoint = "/var/log";
-                    mountOptions = [
-                      "subvol=log"
-                      "compress=zstd"
-                      "noatime"
-                    ];
+                    mountOptions = btrfsOpts;
                   };
                   "/home" = {
                     mountpoint = "/home";
-                    mountOptions = [
-                      "subvol=home"
-                      "compress=zstd"
-                      "noatime"
-                    ];
+                    mountOptions = btrfsOpts;
                   };
                   "/nix" = {
                     mountpoint = "/nix";
-                    mountOptions = [
-                      "subvol=nix"
-                      "compress=zstd"
-                      "noatime"
-                    ];
+                    mountOptions = btrfsOpts;
                   };
-                  # Note: Btrfs ignores per-subvolume nodatacow when the fs is
-                  # already mounted with compress=zstd; CoW is disabled via
-                  # systemd.tmpfiles.rules (+C) below instead.
+                  # Btrfs ignores per-subvolume nodatacow when mounted with compress=zstd;
+                  # CoW is disabled via tmpfiles (+C) below instead.
                   "/libvirt" = {
                     mountpoint = "/var/lib/libvirt/images";
-                    mountOptions = [
-                      "subvol=libvirt"
-                      "noatime"
-                    ];
+                    mountOptions = [ "noatime" ];
                   };
                   "/swap" = {
                     mountpoint = "/swap";
+                    mountOptions = [ "noatime" ];
                     swap.swapfile.size = cfg.swapSize;
                   };
                 };
@@ -146,7 +127,6 @@ in
     fileSystems."/persist".neededForBoot = true;
     fileSystems."/var/log".neededForBoot = true;
 
-    # Properly disable CoW on VM disk images directory (chattr +C).
     systemd.tmpfiles.rules = [
       "h /var/lib/libvirt/images - - - - +C"
     ];

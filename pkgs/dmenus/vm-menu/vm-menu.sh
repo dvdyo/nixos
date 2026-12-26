@@ -1,17 +1,33 @@
 CONNECT="qemu:///system"
 APP_NAME="VM Menu"
+TAB=$'\t'
+
+escape_pango() {
+    local s="$1"
+    s=${s//&/'&amp;'}
+    s=${s//</'&lt;'}
+    s=${s//>/'&gt;'}
+    printf '%s' "$s"
+}
 
 notify() {
-    # notify [urgency] "title" "body"
     local urgency="$1" title="$2" body="$3"
-    notify-send -a "$APP_NAME" -u "$urgency" -- "$title" "$body" || true
+    notify-send -a "$APP_NAME" -u "$urgency" -- "$title" "$(escape_pango "$body")" || true
+}
+
+run_virsh() {
+    LC_ALL=C virsh --connect "$CONNECT" "$@"
+}
+
+run_virsh_ro() {
+    LC_ALL=C virsh -r --connect "$CONNECT" "$@"
 }
 
 pick_vm() {
-    local raw_names n selected
+    local raw_names n selected item state display
     local -a vms=()
 
-    if ! raw_names=$(virsh -r --connect "$CONNECT" list --all --name 2>&1); then
+    if ! raw_names=$(run_virsh_ro list --all --name 2>&1); then
         notify critical "Failed to list VMs" "$raw_names"
         return 1
     fi
@@ -27,24 +43,19 @@ pick_vm() {
         return 0
     fi
 
-    # Build TSV lines (name\tdisplay) so fuzzel displays column 2 only while
-    # returning the full line, allowing cut -f1 to recover names with spaces
-    # or parentheses intact.
     selected=$(
-        {
-            local item state
-            for item in "${vms[@]}"; do
-                state=$(virsh -r --connect "$CONNECT" domstate "$item" 2>/dev/null || echo "unknown")
-                printf '%s\t%-24s (%s)\n' "$item" "$item" "$state"
-            done
-        } | fuzzel --dmenu --with-nth 2 --prompt "VM: "
+        for item in "${vms[@]}"; do
+            state=$(run_virsh_ro domstate -- "$item" 2>/dev/null || echo "unknown")
+            display="${item//"$TAB"/ }"
+            printf '%s\t%-24s (%s)\n' "$item" "$display" "$state"
+        done | fuzzel --dmenu --with-nth 2 --prompt "VM: "
     ) || return 0
 
     if [ -z "$selected" ]; then
         return 0
     fi
 
-    printf '%s\n' "$selected" | cut -f1
+    printf '%s\n' "${selected%%"$TAB"*}"
 }
 
 pick_action() {
@@ -52,11 +63,17 @@ pick_action() {
     local -a actions
 
     case "$state" in
-        running)
+        running|idle)
             actions=("Connect" "Shutdown" "Reboot" "Force off")
             ;;
         paused)
             actions=("Resume" "Connect" "Force off")
+            ;;
+        "in shutdown"|crashed)
+            actions=("Connect" "Force off")
+            ;;
+        pmsuspended)
+            actions=("Wake up" "Force off")
             ;;
         *)
             actions=("Start" "Start & Connect")
@@ -68,30 +85,37 @@ pick_action() {
 
 connect_vm() {
     local vm="$1"
-    local log_file="${XDG_RUNTIME_DIR:-/tmp}/vm-menu-console.log"
+    local log_dir="${XDG_RUNTIME_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}}"
     notify normal "$vm" "Opening virt-manager console..."
-    virt-manager --connect "$CONNECT" --show-domain-console "$vm" </dev/null >"$log_file" 2>&1 &
+    if [ -d "$log_dir" ] && [ -w "$log_dir" ]; then
+        virt-manager --connect "$CONNECT" --show-domain-console="$vm" </dev/null >>"$log_dir/vm-menu-console.log" 2>&1 &
+    else
+        virt-manager --connect "$CONNECT" --show-domain-console="$vm" </dev/null >/dev/null 2>&1 &
+    fi
 }
 
 # Try to start a VM; if it fails because a required network is inactive,
 # offer to bring the network up and retry once.
 start_vm() {
     local vm="$1"
-    local err net choice err2
+    local err net="" choice err2
+    local net_re="network '([^']+)' is not active"
 
-    if err=$(virsh --connect "$CONNECT" start "$vm" 2>&1 1>/dev/null); then
+    if err=$(run_virsh start -- "$vm" 2>&1 1>/dev/null); then
         notify normal "$vm started" "Domain is now running."
         return 0
     fi
 
-    net=$(printf '%s\n' "$err" | grep -oP "network '\K[^']+(?=' is not active)" || true)
+    if [[ "$err" =~ $net_re ]]; then
+        net="${BASH_REMATCH[1]}"
+    fi
 
     if [ -n "$net" ]; then
-        choice=$(printf 'Yes\nNo\n' | fuzzel --dmenu --prompt "Network '$net' is down. Start it? " || true)
+        choice=$(printf 'No\nYes\n' | fuzzel --dmenu --prompt "Network '$net' is down. Start it? " || true)
         if [ "$choice" = "Yes" ]; then
-            if virsh --connect "$CONNECT" net-start "$net" >/dev/null 2>&1; then
+            if run_virsh net-start -- "$net" >/dev/null 2>&1; then
                 notify normal "Network '$net' started" "Retrying VM start..."
-                if err2=$(virsh --connect "$CONNECT" start "$vm" 2>&1 1>/dev/null); then
+                if err2=$(run_virsh start -- "$vm" 2>&1 1>/dev/null); then
                     notify normal "$vm started" "Domain is now running."
                     return 0
                 else
@@ -115,13 +139,13 @@ start_vm() {
 vm=$(pick_vm)
 [ -z "$vm" ] && exit 0
 
-state=$(virsh -r --connect "$CONNECT" domstate "$vm" 2>/dev/null || echo "unknown")
+state=$(run_virsh_ro domstate -- "$vm" 2>/dev/null || echo "unknown")
 action=$(pick_action "$vm" "$state")
 [ -z "$action" ] && exit 0
 
 case "$action" in
     Start)
-        start_vm "$vm" || true
+        start_vm "$vm" || exit 1
         ;;
 
     "Start & Connect")
@@ -134,15 +158,23 @@ case "$action" in
         ;;
 
     Resume)
-        if err=$(virsh --connect "$CONNECT" resume "$vm" 2>&1 1>/dev/null); then
+        if err=$(run_virsh resume -- "$vm" 2>&1 1>/dev/null); then
             notify normal "$vm resumed" "Domain is running again."
         else
             notify critical "$vm resume failed" "$err"
         fi
         ;;
 
+    "Wake up")
+        if err=$(run_virsh dompmwakeup -- "$vm" 2>&1 1>/dev/null); then
+            notify normal "$vm waking up" "Domain wake-up requested."
+        else
+            notify critical "$vm wake up failed" "$err"
+        fi
+        ;;
+
     Shutdown)
-        if err=$(virsh --connect "$CONNECT" shutdown "$vm" 2>&1 1>/dev/null); then
+        if err=$(run_virsh shutdown -- "$vm" 2>&1 1>/dev/null); then
             notify normal "$vm shutting down" "ACPI shutdown requested."
         else
             notify critical "$vm shutdown failed" "$err"
@@ -154,7 +186,7 @@ case "$action" in
         if [ "$confirm" != "Yes" ]; then
             exit 0
         fi
-        if err=$(virsh --connect "$CONNECT" destroy "$vm" 2>&1 1>/dev/null); then
+        if err=$(run_virsh destroy -- "$vm" 2>&1 1>/dev/null); then
             notify normal "$vm forced off" "Domain destroyed."
         else
             notify critical "$vm force off failed" "$err"
@@ -162,7 +194,7 @@ case "$action" in
         ;;
 
     Reboot)
-        if err=$(virsh --connect "$CONNECT" reboot "$vm" 2>&1 1>/dev/null); then
+        if err=$(run_virsh reboot -- "$vm" 2>&1 1>/dev/null); then
             notify normal "$vm rebooting" "ACPI reboot requested."
         else
             notify critical "$vm reboot failed" "$err"

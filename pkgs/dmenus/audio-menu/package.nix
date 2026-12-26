@@ -1,7 +1,5 @@
 {
-  coreutils,
   fuzzel,
-  gawk,
   jq,
   lib,
   libnotify,
@@ -15,9 +13,7 @@ let
   bin = writeShellApplication {
     name = "audio-menu";
     runtimeInputs = [
-      coreutils
       fuzzel
-      gawk
       jq
       libnotify
       pipewire
@@ -32,7 +28,6 @@ let
     comment = "Switch default PipeWire audio output or input device";
     icon = "multimedia-volume-control";
     exec = lib.getExe bin;
-    terminal = false;
     categories = [
       "AudioVideo"
       "Audio"
@@ -49,7 +44,6 @@ let
       "headphones"
       "speakers"
     ];
-    noDisplay = false;
   };
 in
 symlinkJoin {
@@ -58,5 +52,8 @@ symlinkJoin {
     bin
     desktopItem
   ];
-  meta.mainProgram = "audio-menu";
+  meta = {
+    mainProgram = "audio-menu";
+    platforms = lib.platforms.linux;
+  };
 }

@@ -1,0 +1,100 @@
+window-rule {
+    draw-border-with-background false
+    clip-to-geometry true
+    geometry-corner-radius 8
+}
+
+layer-rule {
+    background-effect {
+        xray false
+        blur false
+    }
+}
+
+layer-rule {
+    match namespace="waybar"
+    match at-startup=true
+    match layer="top"
+
+    opacity 0.75
+
+    shadow {
+        on
+        softness 40
+        spread 5
+        offset x=0 y=5
+        draw-behind-window true
+        color "#00000064"
+    }
+
+    geometry-corner-radius 12
+    place-within-backdrop true
+
+    popups {
+        opacity 0.98
+        geometry-corner-radius 6
+
+        background-effect {
+            xray false
+            blur false
+        }
+    }
+}
+
+window-rule {
+    match app-id="^onscripter-ru"
+    open-maximized true
+}
+
+window-rule {
+    match app-id="^footclient-floating"
+    default-column-width { proportion 0.45; }
+    default-window-height { proportion 0.35; }
+    default-floating-position x=0 y=0 relative-to="bottom-right"
+    open-floating true
+}
+
+window-rule {
+    match app-id="ripdrag"
+    open-focused false
+    open-floating true
+    default-floating-position x=50 y=30 relative-to="bottom-right"
+}
+
+layer-rule {
+    match namespace="^awww-daemon$"
+    place-within-backdrop true
+}
+
+window-rule {
+    match app-id="^mpv"
+    open-fullscreen true
+}
+
+window-rule {
+    match app-id="^ncmpcpp-floating"
+    open-floating true
+}
+
+window-rule {
+    match app-id="^btop"
+    open-floating true
+    default-column-width { proportion 0.60; }
+    default-window-height { proportion 0.65; }
+}
+
+// Privacy: block sensitive apps, notifications, and launchers from screen capture
+window-rule {
+    match app-id="^org\\.keepassxc\\.KeePassXC$"
+    block-out-from "screen-capture"
+}
+
+layer-rule {
+    match namespace="^notifications$"
+    block-out-from "screen-capture"
+}
+
+layer-rule {
+    match namespace="^launcher$"
+    block-out-from "screen-capture"
+}

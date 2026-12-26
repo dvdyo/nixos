@@ -1,0 +1,24 @@
+# Editor swap & backup files
+*.swp
+*.swo
+*~
+
+# Local secrets & environment files
+.env
+.env.*
+*.key
+*.pem
+*.kdbx
+*.ovpn
+
+# Nix & dev tooling
+result
+result-*
+.direnv
+.envrc
+.devenv*
+devenv.local.nix
+devenv.local.yaml
+.pre-commit-config.yaml
+GEMINI.md
+AUDIT*

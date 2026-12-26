@@ -1,0 +1,6 @@
+output "eDP-1" {
+    mode "1920x1080@144.000"
+    variable-refresh-rate
+    focus-at-startup
+    scale 1.15
+}

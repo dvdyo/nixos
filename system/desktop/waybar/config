@@ -1,0 +1,90 @@
+[
+  {
+    "position": "top",
+    "layer": "top",
+
+    "modules-left": [
+      "niri/workspaces"
+    ],
+
+    "modules-center": [
+      "niri/window"
+    ],
+
+    "modules-right": [
+      "niri/language",
+      "backlight",
+      "custom/power-profile",
+      "wireplumber",
+      "battery",
+      "clock",
+      "tray"
+    ],
+
+    "niri/workspaces": {
+      "format": "{icon}",
+      "format-icons": {
+        "default": "",
+        "focused": "",
+        "urgent": ""
+      }
+    },
+
+    "niri/language": {
+      "format-en": "EN",
+      "format-ua": "UA",
+      "min-length": 5
+    },
+
+    "wireplumber": {
+      "format": "{volume}% {icon}",
+      "format-icons": ["", "", ""],
+      "format-muted": "",
+      "on-click": "helvum"
+    },
+
+    "backlight": {
+      "format": "{percent}% {icon} ",
+      "format-icons": ["󰃞", "󰃟", "󰃝", "󰃠"]
+    },
+
+    "custom/power-profile": {
+      "exec": "read -r p < /sys/firmware/acpi/platform_profile || [ -n \"$p\" ] && printf '{\"text\":\"%s\",\"alt\":\"%s\",\"tooltip\":\"Power profile: %s\",\"class\":\"%s\"}\\n' \"$p\" \"$p\" \"$p\" \"$p\"",
+      "exec-if": "test -r /sys/firmware/acpi/platform_profile",
+      "return-type": "json",
+      "interval": 2,
+      "format": "{icon}",
+      "format-icons": {
+        "performance": "",
+        "balanced": "",
+        "quiet": "",
+        "low-power": "",
+        "default": ""
+      },
+      "tooltip": true
+    },
+
+    "battery": {
+      "format": "{capacity}% {icon}",
+      "format-icons": ["", "", "", "", ""],
+      "states": {
+        "critical": 5,
+        "warning": 30
+      },
+      "events": {
+        "on-discharging-warning": "notify-send -u normal 'Low Battery'",
+        "on-discharging-critical": "notify-send -u critical 'Very Low Battery'"
+      }
+    },
+
+    "clock": {
+      "format": "{:%d.%m.%Y - %H:%M}",
+      "format-alt": "{:%A, %B %d at %R}"
+    },
+
+    "tray": {
+      "icon-size": 18,
+      "spacing": 1
+    }
+  }
+]

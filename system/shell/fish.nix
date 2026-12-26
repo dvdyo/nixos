@@ -53,7 +53,7 @@
       set -g fish_color_search_match white --background=brblack
       set -g fish_color_selection white --bold --background=brblack
 
-      if not set -q NOFETCH; and not set -q TMUX; and test "$SHLVL" -eq 1
+      if not set -q NOFETCH; and not set -q TMUX
         ${lib.getExe pkgs.microfetch}
       end
     '';

@@ -1,0 +1,44 @@
+{
+  "output": {
+    "blocklist": [],
+    "plugins_order": [
+      "equalizer#0"
+    ],
+    "equalizer#0": {
+      "balance": 0.0,
+      "bypass": false,
+      "decramp": "Off",
+      "input-gain": -6.0,
+      "left": {
+        "band0": { "frequency": 105.0, "gain": 5.9, "mode": "APO (DR)", "mute": false, "q": 0.7, "slope": "x1", "solo": false, "type": "Lo-shelf", "width": 4.0 },
+        "band1": { "frequency": 1040.0, "gain": 3.4, "mode": "APO (DR)", "mute": false, "q": 0.99, "slope": "x1", "solo": false, "type": "Bell", "width": 4.0 },
+        "band2": { "frequency": 369.0, "gain": -2.5, "mode": "APO (DR)", "mute": false, "q": 1.14, "slope": "x1", "solo": false, "type": "Bell", "width": 4.0 },
+        "band3": { "frequency": 5988.0, "gain": -10.6, "mode": "APO (DR)", "mute": false, "q": 4.19, "slope": "x1", "solo": false, "type": "Bell", "width": 4.0 },
+        "band4": { "frequency": 104.0, "gain": 2.7, "mode": "APO (DR)", "mute": false, "q": 1.36, "slope": "x1", "solo": false, "type": "Bell", "width": 4.0 },
+        "band5": { "frequency": 10000.0, "gain": -0.4, "mode": "APO (DR)", "mute": false, "q": 0.7, "slope": "x1", "solo": false, "type": "Hi-shelf", "width": 4.0 },
+        "band6": { "frequency": 3009.0, "gain": -3.1, "mode": "APO (DR)", "mute": false, "q": 3.46, "slope": "x1", "solo": false, "type": "Bell", "width": 4.0 },
+        "band7": { "frequency": 2098.0, "gain": 1.6, "mode": "APO (DR)", "mute": false, "q": 2.51, "slope": "x1", "solo": false, "type": "Bell", "width": 4.0 },
+        "band8": { "frequency": 4455.0, "gain": 2.5, "mode": "APO (DR)", "mute": false, "q": 5.25, "slope": "x1", "solo": false, "type": "Bell", "width": 4.0 },
+        "band9": { "frequency": 3384.0, "gain": -0.8, "mode": "APO (DR)", "mute": false, "q": 2.57, "slope": "x1", "solo": false, "type": "Bell", "width": 4.0 }
+      },
+      "mode": "IIR",
+      "num-bands": 10,
+      "output-gain": 0.0,
+      "pitch-left": 0.0,
+      "pitch-right": 0.0,
+      "right": {
+        "band0": { "frequency": 105.0, "gain": 5.9, "mode": "APO (DR)", "mute": false, "q": 0.7, "slope": "x1", "solo": false, "type": "Lo-shelf", "width": 4.0 },
+        "band1": { "frequency": 1040.0, "gain": 3.4, "mode": "APO (DR)", "mute": false, "q": 0.99, "slope": "x1", "solo": false, "type": "Bell", "width": 4.0 },
+        "band2": { "frequency": 369.0, "gain": -2.5, "mode": "APO (DR)", "mute": false, "q": 1.14, "slope": "x1", "solo": false, "type": "Bell", "width": 4.0 },
+        "band3": { "frequency": 5988.0, "gain": -10.6, "mode": "APO (DR)", "mute": false, "q": 4.19, "slope": "x1", "solo": false, "type": "Bell", "width": 4.0 },
+        "band4": { "frequency": 104.0, "gain": 2.7, "mode": "APO (DR)", "mute": false, "q": 1.36, "slope": "x1", "solo": false, "type": "Bell", "width": 4.0 },
+        "band5": { "frequency": 10000.0, "gain": -0.4, "mode": "APO (DR)", "mute": false, "q": 0.7, "slope": "x1", "solo": false, "type": "Hi-shelf", "width": 4.0 },
+        "band6": { "frequency": 3009.0, "gain": -3.1, "mode": "APO (DR)", "mute": false, "q": 3.46, "slope": "x1", "solo": false, "type": "Bell", "width": 4.0 },
+        "band7": { "frequency": 2098.0, "gain": 1.6, "mode": "APO (DR)", "mute": false, "q": 2.51, "slope": "x1", "solo": false, "type": "Bell", "width": 4.0 },
+        "band8": { "frequency": 4455.0, "gain": 2.5, "mode": "APO (DR)", "mute": false, "q": 5.25, "slope": "x1", "solo": false, "type": "Bell", "width": 4.0 },
+        "band9": { "frequency": 3384.0, "gain": -0.8, "mode": "APO (DR)", "mute": false, "q": 2.57, "slope": "x1", "solo": false, "type": "Bell", "width": 4.0 }
+      },
+      "split-channels": false
+    }
+  }
+}

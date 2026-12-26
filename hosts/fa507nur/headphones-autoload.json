@@ -1,0 +1,6 @@
+{
+  "device": "alsa_output.usb-Realtek_UGREEN_CM720_USB_Audio_202312130006-00.analog-stereo",
+  "device-description": "UGREEN CM720 USB Audio Analog Stereo",
+  "device-profile": "Headphones",
+  "preset-name": "headphones-eq"
+}

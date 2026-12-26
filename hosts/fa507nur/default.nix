@@ -60,7 +60,12 @@ in
   # Samsung / Xerox SPL driver
   services.printing.drivers = [ pkgs.splix ];
 
-  # ASUS FA507NUR internal mic PCI bus
-  hjem.users.${user}.xdg.data.files."easyeffects/autoload/input/alsa_input.pci-0000_05_00.6.analog-stereo:Internal Microphone.json".source =
-    ./internal-mic.json;
+  # Host-specific EasyEffects presets & device autoloads (internal mic + UGREEN USB headphones)
+  hjem.users.${user}.xdg.data.files = {
+    "easyeffects/autoload/input/alsa_input.pci-0000_05_00.6.analog-stereo:Internal Microphone.json".source =
+      ./internal-mic.json;
+    "easyeffects/output/headphones-eq.json".source = ./headphones-eq.json;
+    "easyeffects/autoload/output/alsa_output.usb-Realtek_UGREEN_CM720_USB_Audio_202312130006-00.analog-stereo:Headphones.json".source =
+      ./headphones-autoload.json;
+  };
 }

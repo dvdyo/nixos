@@ -5,6 +5,13 @@
   modulesPath,
   ...
 }:
+let
+  asusBatteryLimit = pkgs.writeShellScript "asus-battery-charge-limit" ''
+    for b in /sys/class/power_supply/BAT*/charge_control_end_threshold; do
+      [ -w "$b" ] && echo 80 > "$b"
+    done
+  '';
+in
 {
   imports = [
     (modulesPath + "/installer/scan/not-detected.nix")
@@ -58,7 +65,7 @@
     # - Static Gruvbox amber-brown keyboard RGB (#441E0B)
     udev.extraRules = ''
       ACTION=="add|change", SUBSYSTEM=="power_supply", KERNEL=="BAT*", TEST=="charge_control_end_threshold", ATTR{charge_control_end_threshold}="80"
-      ACTION=="bind", SUBSYSTEM=="platform", KERNEL=="asus-nb-wmi", RUN+="${lib.getExe' pkgs.bash "sh"} -c 'for b in /sys/class/power_supply/BAT*/charge_control_end_threshold; do [ -w \"$b\" ] && echo 80 > \"$b\"; done'"
+      ACTION=="bind", SUBSYSTEM=="platform", KERNEL=="asus-nb-wmi", RUN+="${asusBatteryLimit}"
       ACTION=="add|change", SUBSYSTEM=="leds", KERNEL=="asus::kbd_backlight", TEST=="kbd_rgb_mode", ATTR{kbd_rgb_mode}="0 0 68 30 11 1"
     '';
 

@@ -42,16 +42,6 @@ let
     file://${home}/Videos Videos
   '';
 
-  mkQtctConf = weight: ''
-    [Appearance]
-    style=kvantum
-    icon_theme=${p.iconTheme}
-
-    [Fonts]
-    fixed="${p.font},11,-1,5,${toString weight},0,0,0,0,0"
-    general="${p.font},11,-1,5,${toString weight},0,0,0,0,0"
-  '';
-
   rgb =
     hex:
     let
@@ -159,6 +149,8 @@ let
     [General]
     ColorScheme=GruvboxMaterialDark
     Name=Gruvbox Material Dark
+    fixed=${p.font},11,-1,5,400,0,0,0,0,0
+    font=${p.font},11,-1,5,400,0,0,0,0,0
     shadeSortColumn=true
 
     [WM]
@@ -200,7 +192,6 @@ in
 
   qt = {
     enable = true;
-    platformTheme = "qt5ct";
     style = "kvantum";
   };
 
@@ -212,7 +203,13 @@ in
       pkgs.gruvbox-plus-icons
       pkgs.phinger-cursors
       (pkgs.gruvbox-kvantum.override { variant = "Gruvbox-Dark-Blue"; })
+      pkgs.kdePackages.plasma-integration
+      pkgs.kdePackages.plasma-integration.qt5
     ];
+
+    # Use Plasma's Qt5/Qt6 platformtheme plugins directly (without pulling systemsettings)
+    # so Kirigami/KColorScheme apps like EasyEffects 8 load GruvboxMaterialDark from kdeglobals.
+    variables.QT_QPA_PLATFORMTHEME = "kde";
 
     sessionVariables = {
       GTK2_RC_FILES = "${home}/.gtkrc-2.0";
@@ -302,13 +299,10 @@ in
           @define-color scrollbar_outline_color rgba(0, 0, 0, 0.5);
         '';
 
-        "qt5ct/qt5ct.conf".text = mkQtctConf 50;
-        "qt6ct/qt6ct.conf".text = mkQtctConf 400;
         "Kvantum/kvantum.kvconfig".text = ''
           [General]
           theme=Gruvbox-Dark-Blue
         '';
-        # KDE/Kirigami apps (e.g. EasyEffects 8) read KColorScheme from kdeglobals.
         "kdeglobals".text = ''
           ${kdeColorScheme}
           [Icons]

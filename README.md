@@ -54,5 +54,5 @@ nix flake init -t .#wifi-toys
 ## Adapting for Another Machine
 
 1. Copy `hosts/fa507nur/` to `hosts/<your-host>/` and register it in `hosts/default.nix`.
-2. Update `my.user.*`, `my.disko.device`, `users.users.<name>.initialPassword`, `authorized_keys`, `hardware.nix`, `monitors.kdl`, `windowrules.kdl`, and `internal-mic.json`.
+2. Update `my.user.*`, `my.disko.device`, `users.users.<name>.initialPassword`, `authorized_keys`, `hardware.nix`, `monitors.kdl`, `windowrules.kdl`, and EasyEffects presets/autoloads (`internal-mic.json`, `headphones-*.json`).
 3. Shared modules under `system/` contain no personal keys, emails, or hardware IDs; host-overridable defaults include the `Europe/Kyiv` timezone in `system/core/locale.nix` and `us,ua` keyboard layout in `system/desktop/niri/`.

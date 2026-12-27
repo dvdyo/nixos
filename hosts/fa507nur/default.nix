@@ -27,7 +27,6 @@ in
       name = "dvd";
       description = "DVD";
       email = "153532812+dvdyo@users.noreply.github.com";
-      flakePath = "/home/dvd/nixos-v2";
     };
 
     disko = {

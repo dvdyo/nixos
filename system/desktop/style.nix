@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   myLib,
   pkgs,
   ...
@@ -49,6 +50,124 @@ let
     [Fonts]
     fixed="${p.font},11,-1,5,${toString weight},0,0,0,0,0"
     general="${p.font},11,-1,5,${toString weight},0,0,0,0,0"
+  '';
+
+  rgb =
+    hex:
+    let
+      clean = myLib.stripHash hex;
+      part = i: toString (lib.fromHexString (builtins.substring i 2 clean));
+    in
+    "${part 0},${part 2},${part 4}";
+
+  muted = "#928374";
+
+  mkKdeRole =
+    {
+      section,
+      bg,
+      bgAlt,
+      fg,
+      fgInactive ? muted,
+    }:
+    ''
+      [${section}]
+      BackgroundAlternate=${rgb bgAlt}
+      BackgroundNormal=${rgb bg}
+      DecorationFocus=${rgb p.orange}
+      DecorationHover=${rgb p.blue}
+      ForegroundActive=${rgb p.blue}
+      ForegroundInactive=${rgb fgInactive}
+      ForegroundLink=${rgb p.blue}
+      ForegroundNegative=${rgb p.red}
+      ForegroundNeutral=${rgb p.yellow}
+      ForegroundNormal=${rgb fg}
+      ForegroundPositive=${rgb p.green}
+      ForegroundVisited=${rgb p.purple}
+    '';
+
+  kdeColorScheme = ''
+    [ColorEffects:Disabled]
+    Color=${rgb p.bg4}
+    ColorAmount=0
+    ColorEffect=0
+    ContrastAmount=0.65
+    ContrastEffect=1
+    IntensityAmount=0.1
+    IntensityEffect=2
+
+    [ColorEffects:Inactive]
+    ChangeSelectionColor=true
+    Color=${rgb p.bg0}
+    ColorAmount=0.025
+    ColorEffect=2
+    ContrastAmount=0.1
+    ContrastEffect=2
+    Enable=false
+    IntensityAmount=0
+    IntensityEffect=0
+
+    ${mkKdeRole {
+      section = "Colors:Button";
+      bg = p.bg1;
+      bgAlt = p.bg2;
+      fg = p.fg0;
+    }}
+    ${mkKdeRole {
+      section = "Colors:Complementary";
+      bg = p.bgHard;
+      bgAlt = p.bg0;
+      fg = p.fg0;
+    }}
+    ${mkKdeRole {
+      section = "Colors:Header";
+      bg = p.bg0;
+      bgAlt = p.bg1;
+      fg = p.fg1;
+    }}
+    ${mkKdeRole {
+      section = "Colors:Header][Inactive";
+      bg = p.bg0;
+      bgAlt = p.bg1;
+      fg = p.fg0;
+    }}
+    ${mkKdeRole {
+      section = "Colors:Selection";
+      bg = p.bg4;
+      bgAlt = p.bg5;
+      fg = p.fgBright;
+      fgInactive = p.fg0;
+    }}
+    ${mkKdeRole {
+      section = "Colors:Tooltip";
+      bg = p.bg1;
+      bgAlt = p.bg2;
+      fg = p.fg0;
+    }}
+    ${mkKdeRole {
+      section = "Colors:View";
+      bg = p.bgHard;
+      bgAlt = p.bg0;
+      fg = p.fg1;
+    }}
+    ${mkKdeRole {
+      section = "Colors:Window";
+      bg = p.bg0;
+      bgAlt = p.bg1;
+      fg = p.fg0;
+    }}
+    [General]
+    ColorScheme=GruvboxMaterialDark
+    Name=Gruvbox Material Dark
+    shadeSortColumn=true
+
+    [WM]
+    activeBackground=${rgb p.bg0}
+    activeBlend=${rgb p.fg1}
+    activeForeground=${rgb p.fg1}
+    inactiveBackground=${rgb p.bgHard}
+    inactiveBlend=${rgb muted}
+    inactiveForeground=${rgb muted}
   '';
 in
 {
@@ -120,8 +239,9 @@ in
       gtk-cursor-theme-size=${toString p.cursorSize}
     '';
 
-    xdg.config.files = {
-      "gtk-3.0/settings.ini".source = gtk3Settings;
+    xdg = {
+      config.files = {
+        "gtk-3.0/settings.ini".source = gtk3Settings;
       "gtk-4.0/settings.ini".source = gtk4Settings;
 
       "gtk-3.0/gtk.css".text = ''
@@ -182,12 +302,24 @@ in
         @define-color scrollbar_outline_color rgba(0, 0, 0, 0.5);
       '';
 
-      "qt5ct/qt5ct.conf".text = mkQtctConf 50;
-      "qt6ct/qt6ct.conf".text = mkQtctConf 400;
-      "Kvantum/kvantum.kvconfig".text = ''
-        [General]
-        theme=Gruvbox-Dark-Blue
-      '';
+        "qt5ct/qt5ct.conf".text = mkQtctConf 50;
+        "qt6ct/qt6ct.conf".text = mkQtctConf 400;
+        "Kvantum/kvantum.kvconfig".text = ''
+          [General]
+          theme=Gruvbox-Dark-Blue
+        '';
+        # KDE/Kirigami apps (e.g. EasyEffects 8) read KColorScheme from kdeglobals.
+        "kdeglobals".text = ''
+          ${kdeColorScheme}
+          [Icons]
+          Theme=${p.iconTheme}
+
+          [KDE]
+          widgetStyle=kvantum
+        '';
+      };
+
+      data.files."color-schemes/GruvboxMaterialDark.colors".text = kdeColorScheme;
     };
   };
 }

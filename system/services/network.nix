@@ -14,8 +14,9 @@
   services.resolved = {
     enable = true;
     settings.Resolve = {
-      DNSOverTLS = "opportunistic";
-      DNSSEC = "allow-downgrade";
+      # Never ever turning this shit on again
+      DNSOverTLS = "false";
+      DNSSEC = "false";
       FallbackDNS = [
         "1.1.1.1#cloudflare-dns.com"
         "9.9.9.9#dns.quad9.net"

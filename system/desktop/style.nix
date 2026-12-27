@@ -242,65 +242,65 @@ in
     xdg = {
       config.files = {
         "gtk-3.0/settings.ini".source = gtk3Settings;
-      "gtk-4.0/settings.ini".source = gtk4Settings;
+        "gtk-4.0/settings.ini".source = gtk4Settings;
 
-      "gtk-3.0/gtk.css".text = ''
-        scrollbar {
-          -GtkScrollbar-has-backward-stepper: 0;
-          -GtkScrollbar-has-forward-stepper: 0;
-        }
-      '';
+        "gtk-3.0/gtk.css".text = ''
+          scrollbar {
+            -GtkScrollbar-has-backward-stepper: 0;
+            -GtkScrollbar-has-forward-stepper: 0;
+          }
+        '';
 
-      # gruvbox-dark-gtk has no gtk-4.0 theme; style libadwaita via per-user CSS
-      "gtk-4.0/gtk.css".text = ''
-        @define-color accent_color ${p.orange};
-        @define-color accent_bg_color ${p.orange};
-        @define-color accent_fg_color ${p.bgHard};
+        # gruvbox-dark-gtk has no gtk-4.0 theme; style libadwaita via per-user CSS
+        "gtk-4.0/gtk.css".text = ''
+          @define-color accent_color ${p.orange};
+          @define-color accent_bg_color ${p.orange};
+          @define-color accent_fg_color ${p.bgHard};
 
-        @define-color destructive_color ${p.redAlt};
-        @define-color destructive_bg_color ${p.redAlt};
-        @define-color destructive_fg_color ${p.bgHard};
+          @define-color destructive_color ${p.redAlt};
+          @define-color destructive_bg_color ${p.redAlt};
+          @define-color destructive_fg_color ${p.bgHard};
 
-        @define-color success_color ${p.green};
-        @define-color success_bg_color ${p.green};
-        @define-color success_fg_color ${p.bgHard};
+          @define-color success_color ${p.green};
+          @define-color success_bg_color ${p.green};
+          @define-color success_fg_color ${p.bgHard};
 
-        @define-color warning_color ${p.yellow};
-        @define-color warning_bg_color ${p.yellow};
-        @define-color warning_fg_color ${p.bgHard};
+          @define-color warning_color ${p.yellow};
+          @define-color warning_bg_color ${p.yellow};
+          @define-color warning_fg_color ${p.bgHard};
 
-        @define-color error_color ${p.redAlt};
-        @define-color error_bg_color ${p.redAlt};
-        @define-color error_fg_color ${p.bgHard};
+          @define-color error_color ${p.redAlt};
+          @define-color error_bg_color ${p.redAlt};
+          @define-color error_fg_color ${p.bgHard};
 
-        @define-color window_bg_color ${p.bg0};
-        @define-color window_fg_color ${p.fg1};
-        @define-color view_bg_color ${p.bgHard};
-        @define-color view_fg_color ${p.fg1};
+          @define-color window_bg_color ${p.bg0};
+          @define-color window_fg_color ${p.fg1};
+          @define-color view_bg_color ${p.bgHard};
+          @define-color view_fg_color ${p.fg1};
 
-        @define-color headerbar_bg_color ${p.bg0};
-        @define-color headerbar_fg_color ${p.fg1};
-        @define-color headerbar_border_color ${p.bg2};
-        @define-color headerbar_backdrop_color ${p.bg0};
-        @define-color headerbar_shade_color rgba(0, 0, 0, 0.36);
+          @define-color headerbar_bg_color ${p.bg0};
+          @define-color headerbar_fg_color ${p.fg1};
+          @define-color headerbar_border_color ${p.bg2};
+          @define-color headerbar_backdrop_color ${p.bg0};
+          @define-color headerbar_shade_color rgba(0, 0, 0, 0.36);
 
-        @define-color sidebar_bg_color ${p.bgHard};
-        @define-color sidebar_fg_color ${p.fg1};
-        @define-color sidebar_backdrop_color ${p.bgHard};
+          @define-color sidebar_bg_color ${p.bgHard};
+          @define-color sidebar_fg_color ${p.fg1};
+          @define-color sidebar_backdrop_color ${p.bgHard};
 
-        @define-color card_bg_color ${p.bg1};
-        @define-color card_fg_color ${p.fg1};
-        @define-color card_border_color ${p.bg2};
+          @define-color card_bg_color ${p.bg1};
+          @define-color card_fg_color ${p.fg1};
+          @define-color card_border_color ${p.bg2};
 
-        @define-color dialog_bg_color ${p.bg0};
-        @define-color dialog_fg_color ${p.fg1};
+          @define-color dialog_bg_color ${p.bg0};
+          @define-color dialog_fg_color ${p.fg1};
 
-        @define-color popover_bg_color ${p.bg1};
-        @define-color popover_fg_color ${p.fg1};
+          @define-color popover_bg_color ${p.bg1};
+          @define-color popover_fg_color ${p.fg1};
 
-        @define-color shade_color rgba(0, 0, 0, 0.36);
-        @define-color scrollbar_outline_color rgba(0, 0, 0, 0.5);
-      '';
+          @define-color shade_color rgba(0, 0, 0, 0.36);
+          @define-color scrollbar_outline_color rgba(0, 0, 0, 0.5);
+        '';
 
         "qt5ct/qt5ct.conf".text = mkQtctConf 50;
         "qt6ct/qt6ct.conf".text = mkQtctConf 400;
